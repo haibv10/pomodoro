@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pomodoro</title>
+<meta name="description" content="Đồng hồ Pomodoro: tập trung, nghỉ, theo dõi tiến độ học.">
+<meta name="theme-color" content="#d9412b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" id="favicon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/hero.css">
+<link rel="stylesheet" href="css/panels.css">
+<link rel="stylesheet" href="css/drawer.css">
+<link rel="stylesheet" href="css/player.css">
+</head>
+<body data-m="focus">
+
+<section class="band hero">
+  <div class="wrap">
+    <div class="bar" role="tablist"><span class="pill" id="pill"></span>
+      <button class="tab" role="tab" data-mode="focus">Tập trung</button>
+      <button class="tab" role="tab" data-mode="short">Nghỉ ngắn</button>
+      <button class="tab" role="tab" data-mode="long">Nghỉ dài</button>
+    </div>
+    <div class="dial">
+      <div class="breath" id="breath"></div>
+      <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="bg" cx="100" cy="100" r="92"/><circle class="fg" id="ring" cx="100" cy="100" r="92"/><circle id="tip" r="6" cx="192" cy="100"/></svg>
+      <div class="face"><div class="num time" id="time" role="timer" aria-live="off">25:00</div><div id="lbl"></div></div>
+    </div>
+    <div class="ctl">
+      <button class="ib" id="reset" aria-label="Đặt lại" title="Đặt lại (R)"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+      <button id="go"></button>
+      <button class="ib" id="skip" aria-label="Bỏ qua" title="Bỏ qua (S)"><svg class="i" viewBox="0 0 24 24"><path d="m5 4 10 8-10 8zM19 5v14"/></svg></button>
+      <button class="ib" id="ambB" aria-label="Âm thanh nền" title="Âm thanh nền (M)" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button>
+      <button class="ib" id="pipB" aria-label="Đồng hồ nổi" title="Đồng hồ nổi (P)" hidden><svg class="i" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1"/></svg></button>
+      <button class="ib" id="zen" aria-label="Toàn màn hình" title="Toàn màn hình (F)"><svg class="i" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
+      <button class="ib" id="openSet" aria-label="Cài đặt" title="Cài đặt"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    </div>
+    <div class="dots" id="dots"></div>
+  </div>
+</section>
+
+<section class="band hide-z"><div class="wrap grid">
+  <div class="card">
+    <h2>Việc cần làm</h2>
+    <form class="add" id="addf"><input type="text" id="tin" placeholder="Thêm việc…" aria-label="Tên việc" autocomplete="off"><button class="sq" aria-label="Thêm"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></form>
+    <ul id="tasks"></ul>
+  </div>
+  <div class="card">
+    <h2>Hôm nay</h2>
+    <div class="kpi"><div><b class="num" id="sP">0</b><small id="sG">/ 8 pomodoro</small></div><div><b class="num" id="sM">0</b><small>phút</small></div><div><b class="num" id="sS">0</b><small>ngày liên tiếp</small></div></div>
+    <div class="goal"><i id="goalBar"></i></div>
+    <div class="heat" id="heat" aria-label="Số pomodoro 20 tuần gần đây"></div>
+    <ul id="hist"></ul>
+  </div>
+  <div class="card">
+    <h2>Ghi chú <button class="lnk" id="nClr">Xoá hết</button></h2>
+    <form class="add" id="notef"><input type="text" id="nin" placeholder="Chợt nhớ việc gì…" aria-label="Ghi chú" autocomplete="off"><button class="sq" aria-label="Ghi"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></form>
+    <ul id="notes"></ul>
+  </div>
+</div></section>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Cài đặt" aria-hidden="true">
+  <div class="dh"><h2>Cài đặt</h2><button class="x" id="closeSet" aria-label="Đóng"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+  <h3>Thời gian</h3>
+  <div class="chips" id="pres"></div>
+  <div id="steps"></div>
+  <h3>Tự động</h3>
+  <button class="sw" role="switch" data-k="autoB">Tự chạy giờ nghỉ</button>
+  <button class="sw" role="switch" data-k="autoF">Tự chạy phiên tập trung</button>
+  <button class="sw" role="switch" id="notifB" aria-checked="false">Thông báo khi hết giờ</button>
+  <h3>Chuông</h3>
+  <div class="chips" id="bells"></div>
+  <div class="rng"><svg class="i" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7"/></svg><input type="range" min="0" max="1" step="0.05" data-r="vol" aria-label="Âm lượng chuông"></div>
+  <h3>Âm thanh nền</h3>
+  <div class="chips" id="ambs"></div>
+  <div class="rng"><svg class="i" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><input type="range" min="0" max="1" step="0.05" data-r="ambVol" aria-label="Âm lượng nền"></div>
+  <button class="sw" role="switch" data-k="ambFocus">Chỉ phát khi tập trung</button>
+  <input type="file" id="aFile" accept="audio/*" hidden>
+  <div class="row"><input type="url" id="yt" placeholder="Link YouTube" aria-label="Link YouTube"><button class="chip" id="ytPlay"><svg class="i" viewBox="0 0 24 24"><path d="m10 8 6 4-6 4z"/><rect x="2" y="4" width="20" height="16" rx="4"/></svg>Phát</button></div>
+  <h3>Dữ liệu</h3>
+  <div class="row"><button class="chip" id="bExp">Sao chép dữ liệu</button><button class="chip" id="bImp">Dán để nhập</button><button class="chip" id="bKeys">Phím tắt</button><span class="st" id="ioS"></span></div>
+  <textarea id="io" spellcheck="false" aria-label="Dữ liệu" hidden></textarea>
+</aside>
+
+<div class="mp" id="mp" hidden>
+  <div class="mph" id="mph"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span>YouTube</span>
+    <button class="mpb" id="mpMin" aria-label="Thu gọn"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <button class="mpb" id="mpX" aria-label="Đóng"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+  <div class="mpv"><iframe id="ytf" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    <div class="mpf" id="mpf" hidden><span>Trang này chặn nhúng YouTube</span><a id="mpOpen" target="_blank" rel="noopener" href="https://www.youtube.com"><svg class="i" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3"/></svg>Mở ở tab mới</a></div></div>
+</div>
+
+<dialog class="keys" id="keys">
+  <h2>Phím tắt</h2>
+  <dl>
+    <dt><kbd>Space</kbd></dt><dd>Bắt đầu / dừng</dd>
+    <dt><kbd>R</kbd></dt><dd>Đặt lại</dd>
+    <dt><kbd>S</kbd></dt><dd>Bỏ qua phiên</dd>
+    <dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd>Đổi chế độ</dd>
+    <dt><kbd>M</kbd></dt><dd>Bật / tắt âm nền</dd>
+    <dt><kbd>P</kbd></dt><dd>Đồng hồ nổi</dd>
+    <dt><kbd>F</kbd></dt><dd>Toàn màn hình</dd>
+    <dt><kbd>N</kbd></dt><dd>Thêm việc</dd>
+    <dt><kbd>?</kbd></dt><dd>Bảng này</dd>
+  </dl>
+  <form method="dialog"><button class="chip">Đóng</button></form>
+</dialog>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

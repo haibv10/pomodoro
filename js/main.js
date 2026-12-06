@@ -1,0 +1,59 @@
+// Khởi động: nạp dữ liệu, gắn sự kiện, nhịp chạy, phím tắt, PWA
+import { app, $, init, onChange } from './store.js';
+import { setMode, toggle, finish, wake, away } from './timer.js';
+import { loadFile } from './audio.js';
+import { initYT } from './youtube.js';
+import { initUI, draw, tick, renderChips, openSet, zen, toggleAmb } from './ui.js';
+import { pipSupported, togglePip } from './pip.js';
+
+init();
+onChange(draw);
+initUI();
+initYT();
+loadFile().then((ok) => ok && renderChips());
+
+if (pipSupported()) { $('#pipB').hidden = false; $('#pipB').onclick = togglePip; }
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  clearInterval(away.blink); away.blink = 0;
+  tick();
+  if (app.S.st === 'running') wake(true);
+});
+
+// phím tắt
+document.addEventListener('keydown', (e) => {
+  const B = document.body;
+  if (e.key === 'Escape') { if (B.classList.contains('set')) openSet(false); else B.classList.remove('zen'); return; }
+  if (/INPUT|TEXTAREA/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey || B.classList.contains('set') || $('#keys').open) return;
+  const k = e.key.toLowerCase();
+  const act = {
+    ' ': () => { toggle(); },
+    r: () => setMode(app.S.mode, false),
+    s: () => finish(true),
+    f: zen,
+    m: toggleAmb,
+    p: () => pipSupported() && togglePip(),
+    n: () => $('#tin').focus(),
+    '?': () => $('#keys').showModal(),
+    1: () => setMode('focus', false),
+    2: () => setMode('short', false),
+    3: () => setMode('long', false),
+  }[k];
+  if (act) { e.preventDefault(); act(); }
+});
+
+// nhịp 250ms trong Worker: không bị trình duyệt làm chậm khi ở tab khác
+try {
+  const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),250)'], { type: 'text/javascript' })));
+  w.onmessage = tick;
+} catch { setInterval(tick, 250); }
+
+$('#ring').style.strokeDasharray = 2 * Math.PI * 92;
+renderChips();
+draw();
+
+// cài như ứng dụng + chạy offline (chỉ trên https, vd. GitHub Pages)
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
