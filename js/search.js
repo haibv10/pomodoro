@@ -27,18 +27,19 @@ export const ytId = (u) => {
 
 // danh sách máy chủ lấy động, nhớ máy chủ chạy được gần nhất
 let invList = null, pipList = null;
-const good = { inv: localStorage.getItem('pomo.inv') || '', pip: localStorage.getItem('pomo.pip') || '' };
-async function invidious() {
-  if (invList) return invList;
+const ls = (k) => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
+const good = { inv: ls('pomo.inv'), pip: ls('pomo.pip') };
+function invidious() { return (invList ||= loadInv()); }
+async function loadInv() {
   let l = [];
   try { l = (await getJSON('https://api.invidious.io/instances.json?sort_by=type,users', 5000)).filter(([, i]) => i.type === 'https' && i.api).map(([, i]) => i.uri); } catch { /* */ }
-  return (invList = [...new Set([good.inv, ...l].filter(Boolean))].slice(0, 5));
+  return [...new Set([good.inv, ...l].filter(Boolean))].slice(0, 5);
 }
-async function piped() {
-  if (pipList) return pipList;
+function piped() { return (pipList ||= loadPiped()); }
+async function loadPiped() {
   let l = [];
   try { l = (await getJSON('https://piped-instances.kavin.rocks/', 5000)).map((i) => i.api_url); } catch { /* */ }
-  return (pipList = [...new Set([good.pip, ...l, ...PIPED_FALLBACK].filter(Boolean))].slice(0, 5));
+  return [...new Set([good.pip, ...l, ...PIPED_FALLBACK].filter(Boolean))].slice(0, 5);
 }
 const remember = (k, u) => { good[k] = u; try { localStorage.setItem('pomo.' + k, u); } catch { /* */ } };
 

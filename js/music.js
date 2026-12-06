@@ -18,7 +18,7 @@ function loadAPI() {
   api = 'loading';
   window.onYouTubeIframeAPIReady = () => {
     api = 'ready';
-    const vars = { playsinline: 1, rel: 0, modestbranding: 1, iv_load_policy: 3 };
+    const vars = { playsinline: 1, rel: 0, modestbranding: 1, iv_load_policy: 3, controls: 0, disablekb: 1, fs: 0 };
     if (location.origin && location.origin !== 'null') vars.origin = location.origin;
     P = new window.YT.Player('ytp', {
       width: '100%', height: '100%', playerVars: vars,
@@ -159,6 +159,7 @@ export function tickMusic() {
   $('#npCur').textContent = fmtS(c);
   $('#npDur').textContent = live ? 'LIVE' : fmtS(d);
   const f = d ? c / d : 0;
+  $('#npSeek').disabled = live;
   $('#npSeek').value = Math.round(f * 1000);
   $('#npSeek').style.setProperty('--f', f * 100 + '%');
   $('#npLine').style.width = f * 100 + '%';
@@ -193,8 +194,52 @@ export function initPlayer() {
   vol.value = M().vol; vol.style.setProperty('--f', M().vol + '%');
   vol.oninput = () => { setVol(+vol.value); vol.style.setProperty('--f', vol.value + '%'); };
   $('#npMute').onclick = () => { const v = M().vol ? 0 : (M().lastVol || 70); if (M().vol) M().lastVol = M().vol; vol.value = v; vol.oninput(); };
-  const big = () => $('#vbox').classList.toggle('big');
-  $('#npBig').onclick = big; $('#vShrink').onclick = big;
+  const vb = $('#vbox');
+  let saved = null;
+  const clearPos = () => { vb.style.removeProperty('left'); vb.style.removeProperty('top'); vb.style.removeProperty('bottom'); vb.style.removeProperty('--w'); };
+  const big = () => {
+    const on = vb.classList.toggle('big');
+    $('#npBig').setAttribute('aria-pressed', on);
+    clearPos();
+    if (on && saved) { vb.style.setProperty('--w', saved.w); Object.assign(vb.style, { left: saved.l, top: saved.t, bottom: 'auto' }); fit(); }
+  };
+  $('#npBig').onclick = big; $('#vShrink').onclick = big; $('#vShield').onclick = big;
+  // kéo thả + đổi kích thước video khi phóng to
+  const cl = (v, a, b) => Math.min(Math.max(v, a), Math.max(a, b));
+  let mode = null, sx = 0, sy = 0, ox = 0, oy = 0, ow = 0;
+  const fit = () => {
+    if (!vb.classList.contains('big') || !vb.style.top) return;
+    const w = Math.min(parseFloat(vb.style.getPropertyValue('--w')) || vb.offsetWidth, innerWidth - 16), h = w * .5625;
+    vb.style.setProperty('--w', w + 'px');
+    vb.style.left = cl(parseFloat(vb.style.left), 8, innerWidth - w - 8) + 'px';
+    vb.style.top = cl(parseFloat(vb.style.top), 8, innerHeight - h - 8) + 'px';
+  };
+  const down = (m) => (e) => {
+    if (e.target.closest('button') || !vb.classList.contains('big')) return;
+    const r = vb.getBoundingClientRect();
+    mode = m; sx = e.clientX; sy = e.clientY; ox = r.left; oy = r.top; ow = r.width;
+    vb.classList.add('drag'); e.currentTarget.setPointerCapture(e.pointerId); e.preventDefault();
+  };
+  const move = (e) => {
+    if (!mode) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (mode === 'move') {
+      const w = vb.offsetWidth, h = vb.offsetHeight;
+      Object.assign(vb.style, { left: cl(ox + dx, 8, innerWidth - w - 8) + 'px', top: cl(oy + dy, 8, innerHeight - h - 8) + 'px', bottom: 'auto' });
+    } else {
+      const w = cl(ow + Math.max(dx, dy / .5625), 260, Math.min(innerWidth - ox - 8, (innerHeight - oy - 8) / .5625, 1280));
+      vb.style.setProperty('--w', w + 'px');
+      Object.assign(vb.style, { left: ox + 'px', top: oy + 'px', bottom: 'auto' });
+    }
+  };
+  const up = () => { if (!mode) return; mode = null; vb.classList.remove('drag'); saved = { l: vb.style.left, t: vb.style.top, w: vb.style.getPropertyValue('--w') || vb.offsetWidth + 'px' }; };
+  for (const [el, m] of [[$('#vGrip'), 'move'], [$('#vResize'), 'size']]) {
+    el.addEventListener('pointerdown', down(m)); el.addEventListener('pointermove', move);
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  }
+  $('#vGrip').addEventListener('dblclick', () => { saved = null; clearPos(); });
+  addEventListener('resize', fit);
+  document.querySelectorAll('#np .nb').forEach((b) => { b.title = b.getAttribute('aria-label'); });
   $('#npX').onclick = stop;
   $('#npQ').onclick = () => { const q = $('#qpop'); q.hidden = !q.hidden; if (!q.hidden) renderQueue(); };
   $('#qlist').onclick = (e) => {
