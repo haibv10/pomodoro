@@ -90,12 +90,12 @@ body.mus-on .mus{transform:none;visibility:visible;transition:transform .5s var(
 body.mus-on{overflow:hidden}
 body.mus-on.np-on .mus{bottom:80px}
 .mus::before{content:"";position:absolute;inset:0 0 auto;height:320px;background:radial-gradient(120% 100% at 20% 0,color-mix(in srgb,var(--c) 45%,transparent),transparent 70%);pointer-events:none;transition:background .5s}
-.mh{position:relative;display:flex;align-items:center;gap:12px;padding:16px max(5vw,16px) 8px}
+.mh{position:relative;z-index:10;display:flex;align-items:center;gap:12px;padding:16px max(5vw,16px) 8px}
 .msearch{position:relative;flex:1;max-width:560px;display:flex;align-items:center;gap:10px;background:#fff;color:#111;border-radius:999px;padding:0 18px;height:50px;box-shadow:0 8px 30px rgb(0 0 0/.3);transition:box-shadow .2s,transform .2s}
-.msearch:focus-within{box-shadow:0 0 0 3px rgb(255 255 255/.35),0 8px 30px rgb(0 0 0/.3);transform:translateY(-1px)}
+.msearch:focus-within{box-shadow:0 0 0 3px rgb(255 255 255/.35),0 8px 30px rgb(0 0 0/.3)}
 .msearch input{flex:1;border:0;background:none;font-size:16px;outline:none;height:100%;color:#111}
 .msearch input::-webkit-search-cancel-button{cursor:pointer}
-.sug{position:absolute;left:0;right:0;top:56px;z-index:5;margin:0;padding:6px;list-style:none;background:var(--mbg2);border-radius:14px;box-shadow:0 20px 50px rgb(0 0 0/.5);animation:pop-in .2s var(--ease)}
+.sug{position:absolute;left:0;right:0;top:58px;z-index:5;margin:0;padding:6px;list-style:none;max-height:none;overflow:visible;background:var(--mbg2);border:1px solid var(--mline);border-radius:14px;box-shadow:0 20px 50px rgb(0 0 0/.5);animation:pop-in .2s var(--ease)}
 .sug button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;color:#fff;padding:10px 12px;border-radius:8px;font-size:15px}
 .sug button::before{content:"";width:16px;height:16px;flex:none;background:currentColor;opacity:.5;mask:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>') center/contain no-repeat}
 .sug button:hover,.sug button.on{background:rgb(255 255 255/.08)}

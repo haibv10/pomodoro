@@ -23,7 +23,7 @@ const I = {
   trash: '<svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>',
 };
 const eq = '<span class="meq"><i></i><i></i><i></i></span>';
-let results = [], resQ = '', view = 'home', openList = null;
+let results = [], resQ = '', view = 'home', openList = null, sugTok = 0;
 
 // ---------- mở / đóng ----------
 export function openMusic(on = true) {
@@ -85,7 +85,7 @@ async function doSearch(q) {
   q = q.trim();
   if (!q) return renderHome();
   view = 'search'; resQ = q;
-  $('#sug').hidden = true;
+  sugTok++; $('#sug').hidden = true;
   $('#mhome').hidden = true; $('#mres').hidden = false;
   $('#mres').innerHTML = `<div class="rh"><h2>Kết quả cho “${esc(q)}”</h2></div><ul class="tl">${'<li class="sk"></li>'.repeat(8)}</ul>`;
   try {
@@ -163,14 +163,15 @@ export function initMusicUI() {
   // tìm kiếm + gợi ý
   const q = $('#mq'), sug = $('#sug');
   let st, si = -1;
-  $('#msf').onsubmit = (e) => { e.preventDefault(); doSearch(q.value); q.blur(); };
+  $('#msf').onsubmit = (e) => { e.preventDefault(); clearTimeout(st); doSearch(q.value); q.blur(); };
   q.addEventListener('input', () => {
     clearTimeout(st); si = -1;
     const v = q.value.trim();
     if (!v) { sug.hidden = true; if (view === 'search') renderHome(); return; }
+    const tok = ++sugTok;
     st = setTimeout(async () => {
       const s = await suggest(v);
-      if (q.value.trim() !== v || !s.length) { sug.hidden = true; return; }
+      if (tok !== sugTok || q.value.trim() !== v || !s.length || document.activeElement !== q) { if (tok === sugTok) sug.hidden = true; return; }
       sug.innerHTML = s.map((x) => `<li><button type="button">${esc(x)}</button></li>`).join('');
       sug.hidden = false;
     }, 180);
