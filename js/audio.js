@@ -1,6 +1,5 @@
 // Chuông báo và âm thanh nền tổng hợp bằng Web Audio
-import { app, $ } from './store.js';
-import { mpShow, ytCmd, ytParse } from './youtube.js';
+import { app } from './store.js';
 
 let ac, master;
 const ctx = () => {
@@ -65,7 +64,7 @@ function noise(kind) {
   return (NB[kind] = b);
 }
 
-export const A = { on: false, nodes: [], g: null, tm: [], el: null, url: '', name: '', ytOn: false, pv: 0 };
+export const A = { on: false, nodes: [], g: null, tm: [], el: null, url: '', name: '', pv: 0 };
 const gN = (v) => { const g = ac.createGain(); g.gain.value = v; return g; };
 const flt = (type, f, q = .7) => { const x = ac.createBiquadFilter(); x.type = type; x.frequency.value = f; x.Q.value = q; return x; };
 const chain = (...n) => { for (let i = 0; i < n.length - 1; i++) n[i].connect(n[i + 1]); return n[0]; };
@@ -111,7 +110,6 @@ const BUILD = {
 };
 
 export function ambStop() {
-  if (A.ytOn) { ytCmd('pauseVideo'); A.ytOn = false; $('#mp').classList.remove('play'); }
   const g = A.g, ns = A.nodes;
   A.tm.forEach(clearInterval); A.tm = []; A.nodes = []; A.g = null;
   if (g) {
@@ -126,10 +124,6 @@ export function ambStart() {
   const k = app.cfg.amb;
   if (k === 'none') return;
   A.on = true;
-  if (k === 'yt') {
-    if (!ytParse(app.cfg.yt)) { A.on = false; return; }
-    mpShow(true); A.ytOn = true; ytCmd('playVideo'); $('#mp').classList.add('play'); return;
-  }
   if (k === 'file') {
     if (!A.url) { A.on = false; return; }
     A.el = A.el || new Audio();
@@ -151,11 +145,9 @@ export const ambWant = () => {
 export function ambSync(force) {
   const w = ambWant();
   if (force || w !== A.on) w ? ambStart() : ambStop();
-  $('#ambB').setAttribute('aria-pressed', A.on);
 }
 // nghe thử 3 giây khi đổi loại âm lúc chưa chạy
 export function preview() {
-  if (app.cfg.amb === 'yt') { mpShow(true); return ambSync(true); }
   if (ambWant()) return ambSync(true);
   ambStart(); clearTimeout(A.pv); A.pv = setTimeout(() => ambSync(), 3000);
 }

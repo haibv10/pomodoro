@@ -5,7 +5,7 @@ const LS = 'pomo.v2';
 export const DEF = {
   focus: 25, short: 5, long: 15, every: 4, goal: 8,
   sound: 'bell', vol: .6, autoB: true, autoF: false,
-  amb: 'none', ambVol: .4, ambFocus: true, yt: '', notif: false,
+  amb: 'none', ambVol: .4, ambFocus: true, notif: false,
 };
 // [khoá, nhãn, min, max, bước, đơn vị]
 export const STEP = [
@@ -21,14 +21,17 @@ export const PRE = [
   ['90 / 20', { focus: 90, short: 20, long: 30, every: 2 }],
 ];
 export const BELL = [['bell', 'Chuông'], ['soft', 'Nhẹ'], ['digital', 'Điện tử'], ['none', 'Tắt']];
-export const AMB = [['none', 'Tắt'], ['rain', 'Mưa'], ['ocean', 'Sóng biển'], ['fire', 'Lửa trại'], ['brown', 'Ồn nâu'], ['pink', 'Ồn hồng'], ['white', 'Ồn trắng'], ['tick', 'Tích tắc'], ['yt', 'YouTube'], ['file', 'File của bạn']];
+export const AMB = [['none', 'Tắt'], ['rain', 'Mưa'], ['ocean', 'Sóng biển'], ['fire', 'Lửa trại'], ['brown', 'Ồn nâu'], ['pink', 'Ồn hồng'], ['white', 'Ồn trắng'], ['tick', 'Tích tắc'], ['file', 'File của bạn']];
 export const NAME = { focus: 'Tập trung', short: 'Nghỉ ngắn', long: 'Nghỉ dài' };
 export const COLOR = { focus: '#d9412b', short: '#1f7fb8', long: '#4b45b8' };
+
+export const MDEF = { queue: [], idx: -1, src: '', shuffle: false, repeat: 'off', vol: 80, lastVol: 80, lists: [], focusList: '', breakList: '', sync: false, recent: [], key: '' };
 
 export const app = {
   cfg: { ...DEF },
   S: { mode: 'focus', st: 'idle', end: 0, left: DEF.focus * MIN, cyc: 0, started: 0 },
   tasks: [], act: null, log: {}, hist: [], notes: [],
+  music: structuredClone(MDEF),
 };
 
 export function load(d) {
@@ -39,6 +42,8 @@ export function load(d) {
   app.log = d.log || {};
   app.hist = d.hist || [];
   app.notes = d.notes || [];
+  app.music = { ...structuredClone(MDEF), ...(d.music || {}) };
+  if (app.cfg.amb === 'yt') app.cfg.amb = 'none';
   for (const [k, , lo, hi] of STEP) app.cfg[k] = Math.min(hi, Math.max(lo, Math.round(+app.cfg[k] || DEF[k])));
 }
 
@@ -58,8 +63,8 @@ export function save() {
   }, 120);
 }
 export const snapshot = (withState) => {
-  const { cfg, S, tasks, act, log, hist, notes } = app;
-  return withState ? { cfg, S, tasks, act, log, hist, notes } : { cfg, tasks, log, hist, notes };
+  const { cfg, S, tasks, act, log, hist, notes, music } = app;
+  return withState ? { cfg, S, tasks, act, log, hist, notes, music } : { cfg, tasks, log, hist, notes, music };
 };
 
 // ---- bus đơn giản: yêu cầu vẽ lại ----

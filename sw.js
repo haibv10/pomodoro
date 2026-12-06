@@ -1,9 +1,9 @@
 // Service worker: lưu sẵn file của trang để mở được khi không có mạng
-const CACHE = 'pomo-v3';
+const CACHE = 'pomo-v4';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
-  'css/base.css', 'css/hero.css', 'css/panels.css', 'css/drawer.css', 'css/player.css',
-  'js/main.js', 'js/store.js', 'js/timer.js', 'js/ui.js', 'js/audio.js', 'js/youtube.js', 'js/fx.js', 'js/pip.js',
+  'css/base.css', 'css/hero.css', 'css/panels.css', 'css/drawer.css', 'css/music.css',
+  'js/main.js', 'js/store.js', 'js/timer.js', 'js/ui.js', 'js/audio.js', 'js/music.js', 'js/musicui.js', 'js/search.js', 'js/fx.js', 'js/pip.js',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
 

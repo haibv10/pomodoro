@@ -2,7 +2,7 @@
 import { app, $, $$, esc, dk, hm, fmt, dur, left, save, emit, restart, load, snapshot, STEP, PRE, BELL, AMB, NAME, COLOR } from './store.js';
 import { setMode, toggle, finish, away } from './timer.js';
 import { A, ambSync, preview, ring, setFile, setAmbVol } from './audio.js';
-import { mpShow, ytParse } from './youtube.js';
+import { onTimer, tickMusic } from './music.js';
 import { setTime, resetTime, favicon, bubbles } from './fx.js';
 import { updatePip } from './pip.js';
 
@@ -20,6 +20,7 @@ export function tick() {
   if (S.st === 'running' && left() <= 0) { finish(false); return; }
   const l = left(), t = fmt(l), fc = Math.min(1, Math.max(0, 1 - l / dur(S.mode)));
   favicon(fc, S.st === 'running');
+  tickMusic();
   updatePip(false);
   if (!away.blink) document.title = (S.st === 'running' ? t + ' · ' : '') + NAME[S.mode];
   if (document.hidden) return;
@@ -62,6 +63,7 @@ export function draw() {
   drawTasks(); drawToday(); drawNotes();
   $('meta[name=theme-color]').content = COLOR[S.mode];
   updatePip(true);
+  onTimer(S.mode, S.st === 'running');
   ambSync(); tick();
 }
 
@@ -111,8 +113,6 @@ export function renderChips() {
   $$('.sw[data-k]').forEach((b) => b.setAttribute('aria-checked', !!cfg[b.dataset.k]));
   $('#notifB').setAttribute('aria-checked', !!(cfg.notif && N && N.permission === 'granted'));
   $$('[data-r]').forEach((r) => (r.value = cfg[r.dataset.r]));
-  if (document.activeElement !== $('#yt')) $('#yt').value = cfg.yt;
-  $('#mpOpen').href = ytParse(cfg.yt) ? cfg.yt : 'https://www.youtube.com';
 }
 
 export function openSet(on) {
@@ -139,7 +139,6 @@ export function initUI() {
   $('#go').onclick = () => { toggle(); restart($('#go'), 'press'); };
   $('#reset').onclick = () => setMode(app.S.mode, false);
   $('#skip').onclick = () => finish(true);
-  $('#ambB').onclick = toggleAmb;
   $('#zen').onclick = zen;
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) document.body.classList.remove('zen'); });
   $$('.tab').forEach((b) => (b.onclick = () => { if (app.S.mode !== b.dataset.mode) setMode(b.dataset.mode, false); }));
@@ -226,8 +225,7 @@ export function initUI() {
     else if (b.dataset.bell) { cfg.sound = b.dataset.bell; renderChips(); ring(); save(); }
     else if (b.dataset.amb) {
       cfg.amb = b.dataset.amb;
-      if (cfg.amb === 'yt') { if (!ytParse(cfg.yt)) $('#yt').focus(); else { mpShow(false); ambSync(true); } }
-      else if (cfg.amb === 'file' && !A.url) $('#aFile').click();
+      if (cfg.amb === 'file' && !A.url) $('#aFile').click();
       else if (cfg.amb === 'none') ambSync(true);
       else preview();
       renderChips(); save(); emit();
@@ -243,7 +241,6 @@ export function initUI() {
   $('#aFile').onchange = (e) => { const f = e.target.files[0]; if (!f) return; setFile(f, true); app.cfg.amb = 'file'; renderChips(); save(); preview(); };
   $$('[data-r]').forEach((r) => (r.oninput = () => { const k = r.dataset.r; app.cfg[k] = +r.value; if (k === 'ambVol') setAmbVol(app.cfg.ambVol); save(); }));
   $('[data-r=vol]').onchange = () => ring();
-  $('#yt').oninput = (e) => { app.cfg.yt = e.target.value.trim(); renderChips(); save(); };
 
   // sao lưu
   const io = $('#io'), ioS = $('#ioS');
