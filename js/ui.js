@@ -1,9 +1,9 @@
 // Vẽ giao diện và gắn sự kiện
-import { app, $, $$, esc, dk, hm, fmt, dur, left, save, emit, restart, load, snapshot, STEP, PRE, BELL, AMB, NAME, COLOR } from './store.js';
-import { setMode, toggle, finish, away } from './timer.js';
+import { app, $, $$, esc, dk, hm, fmt, dur, left, save, emit, restart, load, snapshot, STEP, PRE, BELL, AMB, NAME, COLOR, MIN } from './store.js';
+import { setMode, toggle, finish, away, wake } from './timer.js';
 import { A, ambSync, preview, ring, setFile, setAmbVol } from './audio.js';
 import { onTimer, tickMusic } from './music.js';
-import { setTime, resetTime, favicon, bubbles } from './fx.js';
+import { setTime, resetTime, favicon, bubbles, toast } from './fx.js';
 import { updatePip } from './pip.js';
 
 const C = 2 * Math.PI * 92;
@@ -41,7 +41,22 @@ const pill = () => {
   const p = $('#pill');
   p.style.width = b.offsetWidth + 'px';
   p.style.transform = `translate(${b.offsetLeft}px,${b.offsetTop}px)`;
+  if (!p.parentNode.classList.contains('ready')) requestAnimationFrame(() => requestAnimationFrame(() => p.parentNode.classList.add('ready')));
 };
+
+// ---------- hoàn tác: giữ lại trạng thái trước một thao tác làm mất dữ liệu ----------
+const snapState = () => structuredClone({ S: app.S, tasks: app.tasks, notes: app.notes, cfg: app.cfg, act: app.act });
+function restoreState(s) {
+  Object.assign(app.S, s.S); app.tasks = s.tasks; app.notes = s.notes; app.cfg = s.cfg; app.act = s.act;
+  if (app.S.st === 'running') { if (app.S.end <= Date.now()) app.S.end = Date.now() + 1000; wake(true); }
+  save(); renderChips(); emit();
+}
+// chạy thao tác; nếu đang có phiên dở (hoặc always) thì cho phép hoàn tác
+export function guarded(msg, fn, always) {
+  const busy = always || app.S.st !== 'idle', s = busy && snapState();
+  fn();
+  if (busy) toast(msg, () => restoreState(s));
+}
 
 // ---------- vẽ lại khi trạng thái đổi ----------
 export function draw() {
@@ -69,7 +84,7 @@ export function draw() {
 
 function drawTasks() {
   const T = app.tasks;
-  $('#tasks').innerHTML = T.length ? T.map((t) => `<li data-id="${t.id}" draggable="true" class="${t.id === app.act ? 'act' : ''} ${t.ok ? 'done' : ''} ${t.id === newId ? 'new' : ''}"><input type="checkbox" ${t.ok ? 'checked' : ''} aria-label="Xong"><span class="t">${esc(t.n)}</span><button class="est num" aria-label="Pomodoro đã làm trên dự kiến, bấm để tăng dự kiến">${t.d}/${t.e}</button><button class="del" aria-label="Xoá">${I.x}</button></li>`).join('') : '';
+  $('#tasks').innerHTML = !T.length ? '<li class="empty">Chưa có việc nào</li>' : T.map((t) => `<li data-id="${t.id}" draggable="true" class="${t.id === app.act ? 'act' : ''} ${t.ok ? 'done' : ''} ${t.id === newId ? 'new' : ''}"><input type="checkbox" ${t.ok ? 'checked' : ''} aria-label="Xong"><span class="t">${esc(t.n)}</span><button class="est num" aria-label="Pomodoro đã làm trên dự kiến, bấm để tăng dự kiến">${t.d}/${t.e}</button><button class="del" aria-label="Xoá">${I.x}</button></li>`).join('');
 }
 
 function drawToday() {
@@ -93,7 +108,8 @@ function drawToday() {
     const lv = p === 0 ? 0 : r < .34 ? 1 : r < .67 ? 2 : r < 1 ? 3 : 4;
     h += `<i data-l="${lv}" class="${k === dk(today) ? 'today' : ''}${d > today ? ' fut' : ''}" title="${d.getDate()}/${d.getMonth() + 1}: ${p} pomodoro" style="animation-delay:${Math.floor(i / 7) * 12}ms"></i>`;
   }
-  const heat = $('#heat');
+  const heat = $('#heat'), days = Object.values(log).filter((x) => x.p > 0).length;
+  heat.setAttribute('aria-label', `Biểu đồ 20 tuần gần đây: ${days} ngày có học, hôm nay ${L.p} pomodoro`);
   if (heat.dataset.sig !== h.length + ':' + JSON.stringify(log).length + cfg.goal) { heat.innerHTML = h; heat.dataset.sig = h.length + ':' + JSON.stringify(log).length + cfg.goal; }
   const th = hist.filter((x) => dk(new Date(x.e)) === dk(today)).reverse();
   $('#hist').innerHTML = th.map((x) => `<li><span class="num">${hm(x.s)}–${hm(x.e)}</span><span class="t"><i class="${x.m === 'focus' ? '' : 'b'}"></i>${x.m === 'focus' ? 'Tập trung' : 'Nghỉ'}${x.t ? ' · ' + esc(x.t) : ''}</span></li>`).join('');
@@ -115,11 +131,16 @@ export function renderChips() {
   $$('[data-r]').forEach((r) => (r.value = cfg[r.dataset.r]));
 }
 
+let setOpener = null;
 export function openSet(on) {
+  if (on === document.body.classList.contains('set')) return;
   document.body.classList.toggle('set', on);
   $('#drawer').setAttribute('aria-hidden', !on);
   $('#drawer').inert = !on;
-  if (on) { renderChips(); $('#closeSet').focus(); } else $('#openSet').focus();
+  // giữ Tab bên trong ngăn cài đặt
+  $$('.hero, .band.hide-z, #np, #vbox').forEach((el) => (el.inert = on));
+  if (on) { setOpener = document.activeElement; renderChips(); $('#closeSet').focus(); }
+  else (setOpener && setOpener.isConnected ? setOpener : $('#openSet')).focus();
 }
 
 export function zen() {
@@ -131,17 +152,18 @@ export function toggleAmb() {
   if (A.on) app.cfg.amb = 'none';
   else { if (app.cfg.amb === 'none') app.cfg.amb = 'rain'; preview(); }
   save(); renderChips(); emit();
+  toast(app.cfg.amb === 'none' ? 'Âm nền: tắt' : 'Âm nền: ' + AMB.find((x) => x[0] === app.cfg.amb)[1]);
 }
 
 // ---------- sự kiện ----------
 export function initUI() {
   $('#drawer').inert = true;
   $('#go').onclick = () => { toggle(); restart($('#go'), 'press'); };
-  $('#reset').onclick = () => setMode(app.S.mode, false);
-  $('#skip').onclick = () => finish(true);
+  $('#reset').onclick = () => guarded('Đã đặt lại', () => setMode(app.S.mode, false));
+  $('#skip').onclick = () => guarded('Đã bỏ qua phiên', () => finish(true), true);
   $('#zen').onclick = zen;
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) document.body.classList.remove('zen'); });
-  $$('.tab').forEach((b) => (b.onclick = () => { if (app.S.mode !== b.dataset.mode) setMode(b.dataset.mode, false); }));
+  $$('.tab').forEach((b) => (b.onclick = () => { if (app.S.mode !== b.dataset.mode) guarded('Đã chuyển sang ' + NAME[b.dataset.mode], () => setMode(b.dataset.mode, false)); }));
   addEventListener('resize', pill);
   document.fonts?.ready.then(() => { pill(); resetTime(); tick(); });
   $('#openSet').onclick = () => openSet(true);
@@ -159,9 +181,9 @@ export function initUI() {
   };
   $('#tasks').onclick = (e) => {
     const li = e.target.closest('li');
-    if (!li) return;
+    if (!li || !li.dataset.id) return;
     const id = +li.dataset.id, t = app.tasks.find((t) => t.id === id);
-    if (e.target.closest('.del')) { app.tasks = app.tasks.filter((x) => x.id !== id); if (app.act === id) app.act = app.tasks[0]?.id ?? null; }
+    if (e.target.closest('.del')) { guarded('Đã xoá “' + t.n + '”', () => { app.tasks = app.tasks.filter((x) => x.id !== id); if (app.act === id) app.act = app.tasks[0]?.id ?? null; save(); emit(); }, true); return; }
     else if (e.target.closest('.est')) t.e = t.e >= 8 ? 1 : t.e + 1;
     else if (e.target.type === 'checkbox') t.ok = e.target.checked;
     else app.act = id;
@@ -184,12 +206,12 @@ export function initUI() {
 
   // ghi chú
   $('#notef').onsubmit = (e) => { e.preventDefault(); const n = $('#nin').value.trim(); if (!n) return; app.notes.unshift(n); $('#nin').value = ''; save(); emit(); };
-  $('#notes').onclick = (e) => { const b = e.target.closest('[data-n]'); if (b) { app.notes.splice(+b.dataset.n, 1); save(); emit(); } };
+  $('#notes').onclick = (e) => { const b = e.target.closest('[data-n]'); if (b) guarded('Đã xoá ghi chú', () => { app.notes.splice(+b.dataset.n, 1); save(); emit(); }, true); };
   let nc = 0;
   $('#nClr').onclick = () => {
     if (!app.notes.length) return;
     const b = $('#nClr');
-    if (Date.now() - nc < 2500) { app.notes = []; save(); emit(); b.textContent = 'Xoá hết'; }
+    if (Date.now() - nc < 2500) { guarded('Đã xoá hết ghi chú', () => { app.notes = []; save(); emit(); }, true); b.textContent = 'Xoá hết'; }
     else { nc = Date.now(); b.textContent = 'Bấm lần nữa'; setTimeout(() => (b.textContent = 'Xoá hết'), 2500); }
   };
 
@@ -199,7 +221,14 @@ export function initUI() {
     const k = b.closest('.stp').dataset.k, [, , lo, hi, st, u] = STEP.find((s) => s[0] === k);
     const v = Math.min(hi, Math.max(lo, app.cfg[k] + st * +b.dataset.d));
     if (v === app.cfg[k]) return;
+    const old = app.cfg[k];
     app.cfg[k] = v;
+    // áp dụng ngay cho phiên đang chạy / tạm dừng cùng chế độ
+    const S = app.S;
+    if (k === S.mode && S.st !== 'idle') {
+      const d = (v - old) * MIN;
+      if (S.st === 'running') S.end = Math.max(Date.now() + 1000, S.end + d); else S.left = Math.max(1000, S.left + d);
+    }
     const o = b.parentNode.querySelector('output'); o.textContent = v + u; restart(o, 'roll');
     if (app.S.st === 'idle' && ['focus', 'short', 'long'].includes(k)) app.S.left = dur(app.S.mode);
     $$('#pres .chip').forEach((c, i) => c.setAttribute('aria-pressed', presetOn(i)));
@@ -221,7 +250,7 @@ export function initUI() {
     const b = e.target.closest('button');
     if (!b) return;
     const { cfg } = app;
-    if (b.dataset.pre) { Object.assign(cfg, PRE[+b.dataset.pre][1]); app.S.cyc = 0; renderChips(); setMode('focus', false); }
+    if (b.dataset.pre) guarded('Đã đổi sang ' + PRE[+b.dataset.pre][0], () => { Object.assign(cfg, PRE[+b.dataset.pre][1]); app.S.cyc = 0; renderChips(); setMode('focus', false); });
     else if (b.dataset.bell) { cfg.sound = b.dataset.bell; renderChips(); ring(); save(); }
     else if (b.dataset.amb) {
       cfg.amb = b.dataset.amb;

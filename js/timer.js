@@ -1,7 +1,7 @@
 // Logic hẹn giờ: chế độ, bắt đầu/dừng, kết thúc phiên, thống kê
 import { app, save, emit, dur, left, dk, MIN } from './store.js';
 import { ring } from './audio.js';
-import { celebrate } from './fx.js';
+import { celebrate, announce } from './fx.js';
 
 let wl;
 export async function wake(on) {
@@ -45,6 +45,7 @@ export function finish(skipped) {
     if (app.hist.length > 1000) app.hist = app.hist.slice(-1000);
     ring();
     alertAway(S.mode === 'focus' ? 'Hết giờ tập trung' : 'Hết giờ nghỉ');
+    announce(S.mode === 'focus' ? 'Hết giờ tập trung, bắt đầu nghỉ' : 'Hết giờ nghỉ, quay lại tập trung');
     if (S.mode === 'focus') {
       const k = dk(new Date());
       app.log[k] = app.log[k] || { p: 0, m: 0 };

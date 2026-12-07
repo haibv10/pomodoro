@@ -1,5 +1,6 @@
 // Trình phát nhạc YouTube: hàng chờ, trộn, lặp, thanh Đang phát, Media Session
 import { app, $, save, esc, p2 } from './store.js';
+import { toast } from './fx.js';
 
 const M = () => app.music;
 export const thumb = (id, q = 'mqdefault') => `https://i.ytimg.com/vi/${id}/${q}.jpg`;
@@ -151,6 +152,7 @@ export function renderBar() {
   $('#npRep').setAttribute('aria-pressed', m.repeat !== 'off');
   $('#npRep').dataset.one = m.repeat === 'one';
   $('#np').classList.toggle('playing', isP);
+  pb.classList.toggle('buf', state === 3);
   if ('mediaSession' in navigator) navigator.mediaSession.playbackState = isP ? 'playing' : 'paused';
 }
 export function tickMusic() {
@@ -174,12 +176,6 @@ function mediaMeta() {
   } catch { /* */ }
 }
 
-let tt;
-export function toast(msg) {
-  const e = $('#mtoast');
-  e.textContent = msg; e.classList.add('show');
-  clearTimeout(tt); tt = setTimeout(() => e.classList.remove('show'), 2400);
-}
 
 export function initPlayer() {
   $('#npPlay').onclick = togglePlay;

@@ -1,7 +1,8 @@
 // Màn hình Nhạc: tìm kiếm, kệ playlist kiểu Netflix, danh sách riêng, nhạc theo phiên
 import { app, $, $$, esc, save, restart } from './store.js';
 import { search, suggest, shelf } from './search.js';
-import { thumb, cur, playNow, enqueue, onMusic, playing, toast, fmtS } from './music.js';
+import { thumb, cur, playNow, enqueue, onMusic, playing, fmtS } from './music.js';
+import { toast } from './fx.js';
 
 const M = () => app.music;
 const SHELVES = [
@@ -23,14 +24,18 @@ const I = {
   trash: '<svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>',
 };
 const eq = '<span class="meq"><i></i><i></i><i></i></span>';
-let results = [], resQ = '', view = 'home', openList = null, sugTok = 0;
+let results = [], resQ = '', view = 'home', openList = null, sugTok = 0, recentSnap = [], opener = null;
 
 // ---------- mở / đóng ----------
 export function openMusic(on = true) {
   const p = $('#mus');
+  if (on === document.body.classList.contains('mus-on')) return;
   document.body.classList.toggle('mus-on', on);
   p.setAttribute('aria-hidden', !on); p.inert = !on;
-  if (on) { renderHome(); setTimeout(() => $('#mq').focus({ preventScroll: true }), 350); }
+  // giữ Tab trong màn hình Nhạc (thanh Đang phát vẫn dùng được)
+  document.querySelectorAll('.hero, main, .band.hide-z').forEach((el) => (el.inert = on));
+  if (on) { opener = document.activeElement; renderHome(); setTimeout(() => $('#mq').focus({ preventScroll: true }), 350); }
+  else if (opener && opener.isConnected) opener.focus({ preventScroll: true });
 }
 
 // ---------- thẻ bài ----------
@@ -52,7 +57,8 @@ function renderHome() {
   $('#mres').hidden = true; $('#mhome').hidden = false;
   const m = M();
   $('#rowRecent').hidden = !m.recent.length;
-  $('#recent').innerHTML = m.recent.map((t, i) => card(t, i, 'recent')).join('');
+  recentSnap = m.recent.slice();
+  $('#recent').innerHTML = recentSnap.map((t, i) => card(t, i, 'recent')).join('');
   $('#lists').innerHTML = m.lists.map((L) => `<button class="lc" data-list="${L.id}">${mosaic(L)}<span class="mc-t">${esc(L.name)}</span><span class="mc-a">${L.items.length} bài</span></button>`).join('') +
     '<button class="lc new" data-newlist="1"><span class="mos empty">+</span><span class="mc-t">Danh sách mới</span></button>';
   const at = { focusList: 'fl', breakList: 'bl' };
@@ -140,14 +146,14 @@ function addMenu(item, btn) {
 }
 function itemFor(src, i) {
   if (src === 'search') return results[i];
-  if (src === 'recent') return M().recent[i];
+  if (src === 'recent') return recentSnap[i];
   if (src === 'list') return M().lists.find((l) => l.id === openList)?.items[i];
   if (src === 'queue') return M().queue[i];
   if (src.startsWith('shelf')) return shelfData[+src.slice(5)]?.[i];
 }
 function listFor(src) {
   if (src === 'search') return results;
-  if (src === 'recent') return M().recent;
+  if (src === 'recent') return recentSnap;
   if (src === 'list') return M().lists.find((l) => l.id === openList)?.items || [];
   if (src.startsWith('shelf')) return shelfData[+src.slice(5)] || [];
   return [];

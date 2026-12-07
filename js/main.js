@@ -4,7 +4,7 @@ import { setMode, toggle, finish, wake, away } from './timer.js';
 import { loadFile } from './audio.js';
 import { initPlayer, togglePlay, next, prev } from './music.js';
 import { initMusicUI, openMusic } from './musicui.js';
-import { initUI, draw, tick, renderChips, openSet, zen, toggleAmb } from './ui.js';
+import { initUI, draw, tick, renderChips, openSet, zen, toggleAmb, guarded } from './ui.js';
 import { pipSupported, togglePip } from './pip.js';
 
 init();
@@ -24,6 +24,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // phím tắt
+const sw = (m) => { if (app.S.mode !== m) guarded('Đã chuyển chế độ', () => setMode(m, false)); };
 document.addEventListener('keydown', (e) => {
   const B = document.body;
   if (e.key === 'Escape') { if (B.classList.contains('mus-on')) openMusic(false); else if (B.classList.contains('set')) openSet(false); else B.classList.remove('zen'); return; }
@@ -34,16 +35,16 @@ document.addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
   const act = {
     ' ': () => { toggle(); },
-    r: () => setMode(app.S.mode, false),
-    s: () => finish(true),
+    r: () => guarded('Đã đặt lại', () => setMode(app.S.mode, false)),
+    s: () => guarded('Đã bỏ qua phiên', () => finish(true), true),
     f: zen,
     m: toggleAmb,
     p: () => pipSupported() && togglePip(),
     n: () => $('#tin').focus(),
     '?': () => $('#keys').showModal(),
-    1: () => setMode('focus', false),
-    2: () => setMode('short', false),
-    3: () => setMode('long', false),
+    1: () => sw('focus'),
+    2: () => sw('short'),
+    3: () => sw('long'),
   }[k];
   if (act) { e.preventDefault(); act(); }
 });

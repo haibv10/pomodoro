@@ -23,7 +23,7 @@ export const PRE = [
 export const BELL = [['bell', 'Chuông'], ['soft', 'Nhẹ'], ['digital', 'Điện tử'], ['none', 'Tắt']];
 export const AMB = [['none', 'Tắt'], ['rain', 'Mưa'], ['ocean', 'Sóng biển'], ['fire', 'Lửa trại'], ['brown', 'Ồn nâu'], ['pink', 'Ồn hồng'], ['white', 'Ồn trắng'], ['tick', 'Tích tắc'], ['file', 'File của bạn']];
 export const NAME = { focus: 'Tập trung', short: 'Nghỉ ngắn', long: 'Nghỉ dài' };
-export const COLOR = { focus: '#d9412b', short: '#1f7fb8', long: '#4b45b8' };
+export const COLOR = { focus: '#c63a23', short: '#18699c', long: '#4b45b8' };
 
 export const MDEF = { queue: [], idx: -1, src: '', shuffle: false, repeat: 'off', vol: 80, lastVol: 80, lists: [], focusList: '', breakList: '', sync: false, recent: [], key: '' };
 

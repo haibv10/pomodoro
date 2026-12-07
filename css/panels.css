@@ -24,6 +24,8 @@ li.new{animation:rise .35s var(--ease)}
 
 #tasks li{display:grid;grid-template-columns:28px minmax(0,1fr) auto 36px;gap:6px;align-items:center;padding:6px 8px;border-radius:10px;cursor:pointer;border:1.5px solid transparent;transition:background .15s,border-color .2s}
 #tasks li:hover{background:var(--soft)}
+#tasks li.empty{display:block;cursor:default;color:var(--mute);font-size:15px;padding:8px 0}
+#tasks li.empty:hover{background:none}
 #tasks li.act{border-color:var(--c)}
 #tasks li.done .t{text-decoration:line-through;color:var(--mute)}
 #tasks li[draggable=true]{cursor:grab}

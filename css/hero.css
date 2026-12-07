@@ -1,5 +1,5 @@
 /* Hero: tabs, dial, controls */
-.hero{background:var(--c);color:var(--on);transition:background .5s;position:relative;overflow:hidden;isolation:isolate}
+.hero{background:var(--h);color:var(--on);transition:background .5s;position:relative;overflow:hidden;isolation:isolate}
 .hero .wrap{position:relative}
 .hero::before{content:"";position:absolute;inset:-30%;z-index:-1;background:radial-gradient(circle at 30% 30%,rgb(255 255 255/.2),transparent 42%),radial-gradient(circle at 72% 70%,rgb(0 0 0/.14),transparent 48%);opacity:0;transition:opacity .8s;pointer-events:none}
 body.run .hero::before{opacity:1;animation:drift 16s ease-in-out infinite alternate}
@@ -10,9 +10,10 @@ body.run .hero::before{opacity:1;animation:drift 16s ease-in-out infinite altern
 @keyframes bub{to{transform:translateY(calc(-100vh - 80px)) translateX(var(--dx,0));opacity:0}}
 
 .bar{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;position:relative}
-.pill{position:absolute;left:0;top:0;height:44px;border-radius:999px;background:#fff;box-shadow:0 4px 14px rgb(0 0 0/.12);transition:transform .45s var(--ease),width .45s var(--ease)}
+.pill{position:absolute;left:0;top:0;height:44px;border-radius:999px;background:#fff;box-shadow:0 4px 14px rgb(0 0 0/.12)}
+.bar.ready .pill{transition:transform .45s var(--ease),width .45s var(--ease)}
 .tab{position:relative;z-index:1;border:0;background:rgb(255 255 255/.14);color:var(--on);min-height:44px;padding:0 18px;border-radius:999px;font-weight:600;transition:background .25s,color .25s}
-.tab[aria-selected=true]{background:transparent;color:var(--c)}
+.tab[aria-selected=true]{background:transparent;color:var(--h)}
 
 .dial{position:relative;width:min(380px,78vw);aspect-ratio:1;margin:22px auto 8px}
 .dial svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
@@ -43,21 +44,27 @@ body.run:not([data-m=focus]) .breath{opacity:1;animation:breathe 10s ease-in-out
 .ib{width:52px;height:52px;border-radius:50%;border:0;background:rgb(255 255 255/.16);color:var(--on);display:grid;place-items:center;transition:background .2s,transform .15s}
 .ib:hover{background:rgb(255 255 255/.26);transform:scale(1.08)}
 .ib:active{transform:scale(.94)}
-.ib[aria-pressed=true]{background:#fff;color:var(--c)}
-#go{min-width:170px;min-height:60px;border:0;border-radius:16px;background:#fff;color:var(--c);font-weight:700;font-size:20px;display:inline-flex;gap:8px;align-items:center;justify-content:center;box-shadow:0 6px 0 rgb(0 0 0/.15);position:relative;overflow:hidden;transition:transform .15s,color .5s}
+.ib[aria-pressed=true]{background:#fff;color:var(--h)}
+#go{min-width:170px;min-height:60px;border:0;border-radius:16px;background:#fff;color:var(--h);font-weight:700;font-size:20px;display:inline-flex;gap:8px;align-items:center;justify-content:center;box-shadow:0 6px 0 rgb(0 0 0/.15);position:relative;overflow:hidden;transition:transform .15s,color .5s}
 #go:hover{transform:translateY(-2px)}
 #go:active{transform:translateY(3px);box-shadow:0 3px 0 rgb(0 0 0/.15)}
 #go::after{content:"";position:absolute;inset:0;margin:auto;width:40px;height:40px;border-radius:50%;background:currentColor;opacity:0;pointer-events:none}
 #go.press::after{animation:rip .6s ease-out}
 @keyframes rip{from{opacity:.3;transform:scale(0)}to{opacity:0;transform:scale(6)}}
 
+.tools{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tb{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:rgb(0 0 0/.14);color:#fff;font-size:14px;font-weight:600;transition:background .2s,transform .15s}
+.tb:hover{background:rgb(0 0 0/.24)}
+.tb:active{transform:scale(.96)}
+.tb[aria-pressed=true]{background:#fff;color:var(--h)}
+.tb svg{width:18px;height:18px}
 .dots{display:flex;justify-content:center;gap:8px;margin-top:18px}
 .dots i{width:12px;height:12px;border-radius:50%;border:2px solid #fff;transition:background .3s}
 .dots i.on{background:#fff;animation:pop .45s var(--spring)}
 @keyframes pop{50%{transform:scale(1.6)}}
 
 body.zen .hide-z,body.zen #openSet{display:none}
-body.zen .hero{min-height:100vh;display:grid;align-content:center}
+body.zen .hero{min-height:100vh;min-height:100dvh;display:grid;align-content:center}
 body.zen .dial{width:min(560px,80vw,70vh)}
 
-@media(max-width:600px){.tab{padding:0 14px;font-size:15px}#go{min-width:150px}}
+@media(max-width:600px){.tab{padding:0 14px;font-size:15px}#go{min-width:150px}.tb{width:48px;height:48px;padding:0;justify-content:center}.tb span{display:none}.tools{gap:12px}}

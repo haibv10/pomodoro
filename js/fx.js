@@ -81,3 +81,21 @@ export function favicon(frac, running) {
   if (!running) { x.fillStyle = '#fff'; x.beginPath(); x.moveTo(27, 23); x.lineTo(41, 32); x.lineTo(27, 41); x.fill(); }
   $('#favicon').href = c.toDataURL('image/png');
 }
+
+// thông báo nhỏ ở đáy màn hình, tuỳ chọn nút Hoàn tác
+let toastT = 0;
+export function toast(msg, undo) {
+  const el = $('#toast'), btn = el.querySelector('button');
+  el.querySelector('span').textContent = msg;
+  btn.hidden = !undo;
+  btn.onclick = undo ? () => { undo(); el.classList.remove('show'); } : null;
+  el.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => el.classList.remove('show'), undo ? 6000 : 2600);
+}
+// đọc cho trình đọc màn hình
+export function announce(msg) {
+  const el = $('#sr');
+  el.textContent = '';
+  setTimeout(() => (el.textContent = msg), 50);
+}

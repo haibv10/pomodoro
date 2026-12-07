@@ -21,6 +21,7 @@
 <body data-m="focus">
 
 <section class="band hero">
+  <h1 class="sr-only">Pomodoro</h1>
   <div class="wrap">
     <div class="bar" role="tablist"><span class="pill" id="pill"></span>
       <button class="tab" role="tab" data-mode="focus">Tập trung</button>
@@ -36,10 +37,12 @@
       <button class="ib" id="reset" aria-label="Đặt lại" title="Đặt lại (R)"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
       <button id="go"></button>
       <button class="ib" id="skip" aria-label="Bỏ qua" title="Bỏ qua (S)"><svg class="i" viewBox="0 0 24 24"><path d="m5 4 10 8-10 8zM19 5v14"/></svg></button>
-      <button class="ib" id="musB" aria-label="Nhạc" title="Nhạc (L)"><svg class="i" viewBox="0 0 24 24"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M21 15a2 2 0 0 1-2 2h-1v-6h1a2 2 0 0 1 2 2zM3 15a2 2 0 0 0 2 2h1v-6H5a2 2 0 0 0-2 2z"/></svg></button>
-      <button class="ib" id="pipB" aria-label="Đồng hồ nổi" title="Đồng hồ nổi (P)" hidden><svg class="i" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1"/></svg></button>
-      <button class="ib" id="zen" aria-label="Toàn màn hình" title="Toàn màn hình (F)"><svg class="i" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
-      <button class="ib" id="openSet" aria-label="Cài đặt" title="Cài đặt"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    </div>
+    <div class="tools">
+      <button class="tb" id="musB" aria-label="Nhạc" title="Nhạc (L)"><svg class="i" viewBox="0 0 24 24"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M21 15a2 2 0 0 1-2 2h-1v-6h1a2 2 0 0 1 2 2zM3 15a2 2 0 0 0 2 2h1v-6H5a2 2 0 0 0-2 2z"/></svg><span>Nhạc</span></button>
+      <button class="tb" id="pipB" aria-label="Đồng hồ nổi" title="Đồng hồ nổi (P)" hidden><svg class="i" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1"/></svg><span>Cửa sổ nổi</span></button>
+      <button class="tb" id="zen" aria-label="Toàn màn hình" title="Toàn màn hình (F)"><svg class="i" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span>Toàn màn hình</span></button>
+      <button class="tb" id="openSet" aria-label="Cài đặt" title="Cài đặt"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Cài đặt</span></button>
     </div>
     <div class="dots" id="dots"></div>
   </div>
@@ -55,7 +58,7 @@
     <h2>Hôm nay</h2>
     <div class="kpi"><div><b class="num" id="sP">0</b><small id="sG">/ 8 pomodoro</small></div><div><b class="num" id="sM">0</b><small>phút</small></div><div><b class="num" id="sS">0</b><small>ngày liên tiếp</small></div></div>
     <div class="goal"><i id="goalBar"></i></div>
-    <div class="heat" id="heat" aria-label="Số pomodoro 20 tuần gần đây"></div>
+    <div class="heat" id="heat" role="img" aria-label="Số pomodoro 20 tuần gần đây"></div>
     <ul id="hist"></ul>
   </div>
   <div class="card">
@@ -108,7 +111,7 @@
         <button class="sw msw" role="switch" id="syncSw">Nhạc chạy và dừng theo đồng hồ</button>
       </section>
       <div id="shelves"></div>
-      <details class="mkey"><summary>YouTube API key</summary><input id="mkey" type="text" spellcheck="false" placeholder="AIza…" aria-label="YouTube API key"><a target="_blank" rel="noopener" href="https://console.cloud.google.com/apis/library/youtube.googleapis.com">Lấy key</a></details>
+      <details class="mkey"><summary>YouTube API key</summary><input id="mkey" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…" aria-label="YouTube API key"><a target="_blank" rel="noopener" href="https://console.cloud.google.com/apis/library/youtube.googleapis.com">Lấy key</a></details>
     </div>
   </div>
 </section>
@@ -144,7 +147,8 @@
   <i class="vresize" id="vResize" title="Kéo để đổi kích thước"></i></div>
 <div class="qpop" id="qpop" hidden><h4>Hàng chờ</h4><ul id="qlist"></ul></div>
 <div class="menu" id="addMenu" hidden></div>
-<div class="mtoast" id="mtoast" role="status"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"><span></span><button type="button" hidden>Hoàn tác</button></div>
+<div class="sr-only" id="sr" aria-live="assertive"></div>
 
 <dialog class="keys" id="keys">
   <h2>Phím tắt</h2>
