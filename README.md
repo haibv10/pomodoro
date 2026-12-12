@@ -17,33 +17,42 @@
 
 ```
 index.html
-manifest.webmanifest   cấu hình PWA
-sw.js                  service worker (offline)
-css/
-  base.css             biến màu, reset, kiểu chung
-  hero.css             vòng giờ, nút điều khiển
-  panels.css           các ô việc, thống kê, ghi chú
-  drawer.css           ngăn cài đặt, bảng phím tắt
-  music.css            thanh Đang phát, màn hình Nhạc
-js/
-  main.js              khởi động, phím tắt, nhịp chạy
-  store.js             trạng thái, lưu trữ, tiện ích
-  timer.js             logic hẹn giờ
-  ui.js                vẽ giao diện, sự kiện
-  audio.js             chuông và âm thanh nền (Web Audio)
-  music.js             trình phát YouTube, hàng chờ
-  musicui.js           màn hình Nhạc: tìm kiếm, kệ, danh sách
-  search.js            tìm bài (YouTube API / Invidious / Piped)
-  fx.js                pháo giấy, số cuộn, favicon động
-  pip.js               đồng hồ nổi (Document Picture-in-Picture)
-icons/
+manifest.webmanifest     cấu hình PWA
+sw.js                    service worker (offline)
+assets/icons/            biểu tượng ứng dụng
+styles/
+  base.css               biến màu, reset, thành phần dùng chung
+  hero.css               vòng giờ, nút điều khiển
+  panels.css             việc cần làm, thống kê, ghi chú
+  drawer.css             ngăn cài đặt, bảng phím tắt
+  player.css             thanh Đang phát, video, hàng chờ
+  library.css            màn hình Nhạc
+  effects.css            pháo giấy, chữ bay
+  accessibility.css      vùng bấm cảm ứng, giảm chuyển động
+src/
+  main.js                khởi động, nhịp chạy
+  core/                  cấu hình, trạng thái và lưu trữ, tiện ích DOM và định dạng
+  timer/                 logic hẹn giờ, giữ màn hình sáng, báo khi ở tab khác
+  audio/                 chuông, âm thanh nền, file nhạc riêng (Web Audio, IndexedDB)
+  music/                 trình phát YouTube, đồng bộ với đồng hồ, tìm kiếm, màn hình Nhạc
+  ui/                    vẽ giao diện, việc, ghi chú, thống kê, cài đặt, phím tắt, hoàn tác
 ```
 
 Không cần build. Chạy thử trên máy: `python -m http.server` rồi mở `http://localhost:8000`.
 Dữ liệu lưu trong trình duyệt (localStorage, IndexedDB).
 
+## Phát triển
+
+```
+npm install
+npm run format     # định dạng code bằng Prettier
+npm run lint       # kiểm tra bằng ESLint
+```
+
+Khi thêm hoặc đổi tên file, cập nhật danh sách `FILES` và tăng `CACHE` trong `sw.js`.
+
 ### Tìm kiếm nhạc
 
 Mặc định trang hỏi các máy chủ Invidious / Piped công cộng, nên đôi lúc có thể chậm hoặc lỗi.
-Để ổn định hơn, tạo một **YouTube Data API key** (miễn phí) rồi dán vào mục *YouTube API key* ở cuối màn hình Nhạc.
+Để ổn định hơn, tạo một **YouTube Data API key** (miễn phí) rồi dán vào mục _YouTube API key_ ở cuối màn hình Nhạc.
 Key chỉ lưu trong trình duyệt của bạn, không nằm trong repo.

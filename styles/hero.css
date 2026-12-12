@@ -1,0 +1,439 @@
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--h);
+  color: var(--on);
+  transition: background 0.5s;
+}
+
+.hero .wrap {
+  position: relative;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: -30%;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 30% 30%, rgb(255 255 255 / 0.2), transparent 42%),
+    radial-gradient(circle at 72% 70%, rgb(0 0 0 / 0.14), transparent 48%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.8s;
+}
+
+body.run .hero::before {
+  opacity: 1;
+  animation: drift 16s ease-in-out infinite alternate;
+}
+
+.hero .bub {
+  position: absolute;
+  bottom: -40px;
+  z-index: -1;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.12);
+  pointer-events: none;
+  animation: bub linear forwards;
+}
+
+.bar {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.pill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 44px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.12);
+}
+
+.bar.ready .pill {
+  transition:
+    transform 0.45s var(--ease),
+    width 0.45s var(--ease);
+}
+
+.tab {
+  position: relative;
+  z-index: 1;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.14);
+  color: var(--on);
+  font-weight: 600;
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+
+.tab[aria-selected='true'] {
+  background: transparent;
+  color: var(--h);
+}
+
+.dial {
+  position: relative;
+  width: min(380px, 78vw);
+  aspect-ratio: 1;
+  margin: 22px auto 8px;
+}
+
+.dial svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.dial circle {
+  fill: none;
+  stroke-width: 8;
+}
+
+.dial .bg {
+  stroke: rgb(255 255 255 / 0.22);
+}
+
+.dial .fg {
+  stroke: #fff;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 5px rgb(255 255 255 / 0.5));
+  transition: stroke-dashoffset 0.3s linear;
+}
+
+body.run .dial .fg {
+  animation: glow 2.6s ease-in-out infinite;
+}
+
+#tip {
+  fill: #fff;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+body.run #tip,
+body.paused #tip {
+  opacity: 1;
+}
+
+.breath {
+  position: absolute;
+  inset: 16%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.06) 70%);
+  opacity: 0;
+  transform: scale(0.62);
+  transition: opacity 0.6s;
+}
+
+body.run:not([data-m='focus']) .breath {
+  opacity: 1;
+  animation: breathe 10s ease-in-out infinite;
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+}
+
+.time {
+  display: flex;
+  justify-content: center;
+  font-size: clamp(64px, 17vw, 108px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.time span {
+  display: inline-block;
+}
+
+.time .d {
+  width: 0.62em;
+  text-align: center;
+}
+
+.time .d.roll {
+  animation: roll 0.35s var(--ease);
+}
+
+.time.swap {
+  animation: swap 0.55s var(--ease);
+}
+
+.time.end {
+  animation: beat 1s ease-in-out infinite;
+}
+
+#lbl {
+  max-width: 230px;
+  min-height: 24px;
+  margin-top: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.85;
+}
+
+.ctl {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.ib {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.16);
+  color: var(--on);
+  transition:
+    background 0.2s,
+    transform 0.15s;
+}
+
+.ib:hover {
+  background: rgb(255 255 255 / 0.26);
+  transform: scale(1.08);
+}
+
+.ib:active {
+  transform: scale(0.94);
+}
+
+#go {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 170px;
+  min-height: 60px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 16px;
+  background: #fff;
+  color: var(--h);
+  font-size: 20px;
+  font-weight: 700;
+  box-shadow: 0 6px 0 rgb(0 0 0 / 0.15);
+  transition:
+    transform 0.15s,
+    color 0.5s;
+}
+
+#go:hover {
+  transform: translateY(-2px);
+}
+
+#go:active {
+  box-shadow: 0 3px 0 rgb(0 0 0 / 0.15);
+  transform: translateY(3px);
+}
+
+#go::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 40px;
+  height: 40px;
+  margin: auto;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#go.press::after {
+  animation: ripple 0.6s ease-out;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.tb {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.14);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  transition:
+    background 0.2s,
+    transform 0.15s;
+}
+
+.tb:hover {
+  background: rgb(0 0 0 / 0.24);
+}
+
+.tb:active {
+  transform: scale(0.96);
+}
+
+.tb[aria-pressed='true'] {
+  background: #fff;
+  color: var(--h);
+}
+
+.tb svg {
+  width: 18px;
+  height: 18px;
+}
+
+.dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.dots i {
+  width: 12px;
+  height: 12px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  transition: background 0.3s;
+}
+
+.dots i.on {
+  background: #fff;
+  animation: pop 0.45s var(--spring);
+}
+
+body.zen .hide-z,
+body.zen #openSet {
+  display: none;
+}
+
+body.zen .hero {
+  display: grid;
+  align-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+body.zen .dial {
+  width: min(560px, 80vw, 70vh);
+}
+
+@media (max-width: 600px) {
+  .tab {
+    padding: 0 14px;
+    font-size: 15px;
+  }
+
+  #go {
+    min-width: 150px;
+  }
+
+  .tools {
+    gap: 12px;
+  }
+
+  .tb {
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+  }
+
+  .tb span {
+    display: none;
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translate(7%, -5%) rotate(10deg);
+  }
+}
+
+@keyframes bub {
+  to {
+    opacity: 0;
+    transform: translateY(calc(-100vh - 80px)) translateX(var(--dx, 0));
+  }
+}
+
+@keyframes glow {
+  50% {
+    filter: drop-shadow(0 0 14px rgb(255 255 255 / 0.95));
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(0.62);
+  }
+
+  40%,
+  50% {
+    transform: scale(1);
+  }
+}
+
+@keyframes swap {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.9);
+  }
+}
+
+@keyframes beat {
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes ripple {
+  from {
+    opacity: 0.3;
+    transform: scale(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(6);
+  }
+}
+
+@keyframes pop {
+  50% {
+    transform: scale(1.6);
+  }
+}

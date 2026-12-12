@@ -1,0 +1,47 @@
+.hero :focus-visible,
+.mus :focus-visible,
+.np :focus-visible,
+.vbox :focus-visible,
+.toast :focus-visible {
+  outline-color: #fff;
+}
+
+@media (pointer: coarse) {
+  .chip,
+  .del,
+  .est,
+  .lnk,
+  .nb,
+  .mchip,
+  .ri-b {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  #tasks li {
+    grid-template-columns: 28px minmax(0, 1fr) auto 44px;
+  }
+
+  #notes li {
+    grid-template-columns: minmax(0, 1fr) 44px;
+  }
+
+  .qpop li {
+    grid-template-columns: 48px minmax(0, 1fr) 44px;
+  }
+}
+
+@media (hover: none) {
+  .ri-b {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

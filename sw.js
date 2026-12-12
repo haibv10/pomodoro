@@ -1,25 +1,96 @@
-// Service worker: lưu sẵn file của trang để mở được khi không có mạng
-const CACHE = 'pomo-v8';
+const CACHE = 'pomo-v9';
+const FONT_HOST = /fonts\.(googleapis|gstatic)\.com$/;
 const FILES = [
-  './', 'index.html', 'manifest.webmanifest',
-  'css/base.css', 'css/hero.css', 'css/panels.css', 'css/drawer.css', 'css/music.css',
-  'js/main.js', 'js/store.js', 'js/timer.js', 'js/ui.js', 'js/audio.js', 'js/music.js', 'js/musicui.js', 'js/search.js', 'js/fx.js', 'js/pip.js',
-  'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
+  './',
+  'index.html',
+  'manifest.webmanifest',
+  'styles/base.css',
+  'styles/hero.css',
+  'styles/panels.css',
+  'styles/drawer.css',
+  'styles/player.css',
+  'styles/library.css',
+  'styles/effects.css',
+  'styles/accessibility.css',
+  'src/main.js',
+  'src/core/config.js',
+  'src/core/dom.js',
+  'src/core/signal.js',
+  'src/core/store.js',
+  'src/core/util.js',
+  'src/timer/attention.js',
+  'src/timer/timer.js',
+  'src/timer/wake-lock.js',
+  'src/audio/ambient.js',
+  'src/audio/bell.js',
+  'src/audio/context.js',
+  'src/audio/custom-track.js',
+  'src/music/library.js',
+  'src/music/player.js',
+  'src/music/search.js',
+  'src/music/sync.js',
+  'src/music/video-box.js',
+  'src/ui/effects.js',
+  'src/ui/feedback.js',
+  'src/ui/icons.js',
+  'src/ui/notes.js',
+  'src/ui/pip.js',
+  'src/ui/settings.js',
+  'src/ui/shortcuts.js',
+  'src/ui/stats.js',
+  'src/ui/tasks.js',
+  'src/ui/undo.js',
+  'src/ui/view.js',
+  'assets/icons/icon.svg',
+  'assets/icons/icon-192.png',
+  'assets/icons/icon-512.png',
 ];
 
-self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
-});
-self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
-});
-// file của trang: lấy bản mới khi có mạng, dùng bản lưu khi offline; font: ưu tiên bản lưu
-self.addEventListener('fetch', (e) => {
-  const u = new URL(e.request.url);
-  if (e.request.method !== 'GET') return;
-  if (u.origin === location.origin) {
-    e.respondWith(fetch(e.request).then((r) => { const c = r.clone(); caches.open(CACHE).then((x) => x.put(e.request, c)); return r; }).catch(() => caches.match(e.request, { ignoreSearch: true })));
-  } else if (/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)) {
-    e.respondWith(caches.match(e.request).then((m) => m || fetch(e.request).then((r) => { const c = r.clone(); caches.open(CACHE).then((x) => x.put(e.request, c)); return r; })));
+async function store(request, response) {
+  const cache = await caches.open(CACHE);
+  await cache.put(request, response);
+}
+
+async function networkFirst(request) {
+  try {
+    const response = await fetch(request);
+    if (response.ok) store(request, response.clone());
+    return response;
+  } catch {
+    return caches.match(request, { ignoreSearch: true });
   }
+}
+
+async function cacheFirst(request) {
+  const cached = await caches.match(request);
+  if (cached) return cached;
+  const response = await fetch(request);
+  if (response.ok || response.type === 'opaque') store(request, response.clone());
+  return response;
+}
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches
+      .open(CACHE)
+      .then((cache) => cache.addAll(FILES))
+      .then(() => self.skipWaiting()),
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+      .then(() => self.clients.claim()),
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  if (url.origin === location.origin) event.respondWith(networkFirst(request));
+  else if (FONT_HOST.test(url.hostname)) event.respondWith(cacheFirst(request));
 });
