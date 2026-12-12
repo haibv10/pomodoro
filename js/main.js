@@ -2,7 +2,7 @@
 import { app, $, init, onChange } from './store.js';
 import { setMode, toggle, finish, wake, away } from './timer.js';
 import { loadFile } from './audio.js';
-import { initPlayer, togglePlay, next, prev } from './music.js';
+import { initPlayer, userToggle, next, prev } from './music.js';
 import { initMusicUI, openMusic } from './musicui.js';
 import { initUI, draw, tick, renderChips, openSet, zen, toggleAmb, guarded } from './ui.js';
 import { pipSupported, togglePip } from './pip.js';
@@ -29,7 +29,7 @@ document.addEventListener('keydown', (e) => {
   const B = document.body;
   if (e.key === 'Escape') { if (B.classList.contains('mus-on')) openMusic(false); else if (B.classList.contains('set')) openSet(false); else B.classList.remove('zen'); return; }
   if (/INPUT|TEXTAREA/.test(e.target.tagName) || e.target.isContentEditable || e.ctrlKey || e.metaKey || e.altKey || B.classList.contains('set') || $('#keys').open) return;
-  const mk = { k: togglePlay, '.': () => next(), ',': prev, l: () => openMusic(!B.classList.contains('mus-on')) }[e.key.toLowerCase()];
+  const mk = { k: userToggle, '.': () => next(), ',': prev, l: () => openMusic(!B.classList.contains('mus-on')) }[e.key.toLowerCase()];
   if (mk) { e.preventDefault(); mk(); return; }
   if (B.classList.contains('mus-on')) return;
   const k = e.key.toLowerCase();

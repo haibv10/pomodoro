@@ -1,6 +1,7 @@
 // Trình phát nhạc YouTube: hàng chờ, trộn, lặp, thanh Đang phát, Media Session
 import { app, $, save, esc, p2 } from './store.js';
 import { toast } from './fx.js';
+import { start as tStart, pause as tPause } from './timer.js';
 
 const M = () => app.music;
 export const thumb = (id, q = 'mqdefault') => `https://i.ytimg.com/vi/${id}/${q}.jpg`;
@@ -114,18 +115,42 @@ export function stop() {
   notify();
 }
 
-// ---- nhạc theo đồng hồ ----
-let lastKey = '';
-export function onTimer(mode, running) {
+// ---- đồng bộ hai chiều với đồng hồ ----
+// Đồng hồ → nhạc: bắt đầu phiên tập trung thì phát, dừng/hết phiên thì dừng,
+// giờ nghỉ theo breakMode ('pause' | 'play' | 'list').
+// Nhạc → đồng hồ: nút phát/dừng trên thanh nhạc, phím K, phím media.
+let lastKey = '', driving = false;
+function resume() {
+  if (!cur()) return;
+  if (!ready || state === 0 || state === -1) playIdx(M().idx); else P.playVideo();
+}
+export function onTimer(mode, running, force) {
   const m = M();
-  if (!m.sync) return;
-  const key = mode + running;
-  if (key === lastKey) return;
+  if (!m.sync) { lastKey = ''; return; }
+  const key = mode + running + m.breakMode + m.focusList + m.breakList;
+  if (key === lastKey && !force) return;
   lastKey = key;
-  const focus = mode === 'focus', lid = focus ? m.focusList : m.breakList;
+  if (driving) return; // thao tác đến từ nút nhạc, nhạc đã tự xử lý
+  const focus = mode === 'focus', listMode = !focus && m.breakMode === 'list';
+  if (!running || (!focus && m.breakMode === 'pause')) { pause(); return; }
+  const lid = focus ? m.focusList : listMode ? m.breakList : '';
   const L = m.lists.find((l) => l.id === lid);
-  if (running && L && L.items.length && m.src !== lid) { playNow(L.items, m.shuffle ? Math.floor(Math.random() * L.items.length) : 0, lid); return; }
-  if (running) { if (cur() && !playing()) play(); } else pause();
+  if (L && L.items.length) { if (m.src !== lid) return playNow(L.items, m.shuffle ? Math.floor(Math.random() * L.items.length) : 0, lid); }
+  else if (listMode) { pause(); return; }
+  if (!playing()) resume();
+}
+const drive = (f) => { driving = true; try { f(); } finally { driving = false; } };
+export function userToggle() {
+  const m = M(), S = app.S;
+  if (!cur()) return;
+  if (playing()) { pause(); if (m.sync && S.st === 'running') drive(tPause); return; }
+  togglePlay();
+  if (m.sync && S.st !== 'running' && (S.mode === 'focus' || m.breakMode !== 'pause')) drive(tStart);
+}
+export function setSync(on) {
+  M().sync = on; save(); renderBar();
+  toast(on ? 'Nhạc đồng bộ với đồng hồ' : 'Nhạc chạy độc lập');
+  if (on) onTimer(app.S.mode, app.S.st === 'running', true);
 }
 
 // ---- thanh Đang phát ----
@@ -151,6 +176,7 @@ export function renderBar() {
   $('#npShuf').setAttribute('aria-pressed', m.shuffle);
   $('#npRep').setAttribute('aria-pressed', m.repeat !== 'off');
   $('#npRep').dataset.one = m.repeat === 'one';
+  $('#npSync').setAttribute('aria-pressed', !!m.sync);
   $('#np').classList.toggle('playing', isP);
   pb.classList.toggle('buf', state === 3);
   if ('mediaSession' in navigator) navigator.mediaSession.playbackState = isP ? 'playing' : 'paused';
@@ -172,13 +198,14 @@ function mediaMeta() {
   if (!t || !('mediaSession' in navigator)) return;
   try {
     navigator.mediaSession.metadata = new MediaMetadata({ title: t.title || 'YouTube', artist: t.author || '', artwork: [{ src: thumb(t.id), sizes: '320x180', type: 'image/jpeg' }, { src: thumb(t.id, 'hqdefault'), sizes: '480x360', type: 'image/jpeg' }] });
-    for (const [a, f] of [['play', play], ['pause', pause], ['nexttrack', () => next()], ['previoustrack', prev]]) navigator.mediaSession.setActionHandler(a, f);
+    for (const [a, f] of [['play', () => !playing() && userToggle()], ['pause', () => playing() && userToggle()], ['nexttrack', () => next()], ['previoustrack', prev]]) navigator.mediaSession.setActionHandler(a, f);
   } catch { /* */ }
 }
 
 
 export function initPlayer() {
-  $('#npPlay').onclick = togglePlay;
+  $('#npPlay').onclick = userToggle;
+  $('#npSync').onclick = () => setSync(!M().sync);
   $('#npNext').onclick = () => next();
   $('#npPrev').onclick = prev;
   $('#npShuf').onclick = () => { M().shuffle = !M().shuffle; save(); renderBar(); toast(M().shuffle ? 'Trộn bài: bật' : 'Trộn bài: tắt'); };

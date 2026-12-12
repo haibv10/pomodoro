@@ -106,9 +106,9 @@
       <section class="mrow" id="rowRecent"><h3>Nghe gần đây</h3><div class="rail" id="recent"></div></section>
       <section class="mrow"><h3>Danh sách của bạn</h3><div class="rail" id="lists"></div></section>
       <section class="mrow msync"><h3>Theo phiên</h3>
+        <button class="sw msw" role="switch" id="syncSw">Đồng bộ nhạc với đồng hồ</button>
         <div class="srow"><span>Tập trung</span><div class="mchips" id="syncF"></div></div>
         <div class="srow"><span>Giờ nghỉ</span><div class="mchips" id="syncB"></div></div>
-        <button class="sw msw" role="switch" id="syncSw">Nhạc chạy và dừng theo đồng hồ</button>
       </section>
       <div id="shelves"></div>
       <details class="mkey"><summary>YouTube API key</summary><input id="mkey" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…" aria-label="YouTube API key"><a target="_blank" rel="noopener" href="https://console.cloud.google.com/apis/library/youtube.googleapis.com">Lấy key</a></details>
@@ -133,6 +133,7 @@
     <div class="np-prog"><span class="num" id="npCur">0:00</span><input type="range" class="sl" id="npSeek" min="0" max="1000" value="0" aria-label="Tua"><span class="num" id="npDur">0:00</span></div>
   </div>
   <div class="np-r">
+    <button class="nb sm" id="npSync" aria-label="Đồng bộ nhạc với đồng hồ" aria-pressed="true"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg></button>
     <button class="nb sm" id="npQ" aria-label="Hàng chờ"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h13M3 12h13M3 18h9M17 15v6l5-3z"/></svg></button>
     <button class="nb sm" id="npBig" aria-label="Phóng to video"><svg class="i" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M14 8h4v4M10 16H6v-4"/></svg></button>
     <button class="nb sm" id="npMute" aria-label="Tắt tiếng"><svg class="i" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></button>

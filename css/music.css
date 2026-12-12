@@ -217,3 +217,5 @@ input[type=range].sl{min-height:0;height:16px}
 /* đang tải bài: vòng xoay quanh nút phát */
 .nb.big.buf::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid transparent;border-top-color:var(--mac);animation:spin .8s linear infinite;background:none;width:auto;height:auto;margin:0;left:-4px;bottom:auto}
 @keyframes spin{to{transform:rotate(360deg)}}
+
+.mchips.off{opacity:.45}

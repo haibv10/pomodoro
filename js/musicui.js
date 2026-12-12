@@ -1,7 +1,7 @@
 // Màn hình Nhạc: tìm kiếm, kệ playlist kiểu Netflix, danh sách riêng, nhạc theo phiên
 import { app, $, $$, esc, save, restart } from './store.js';
 import { search, suggest, shelf } from './search.js';
-import { thumb, cur, playNow, enqueue, onMusic, playing, fmtS } from './music.js';
+import { thumb, cur, playNow, enqueue, onMusic, playing, fmtS, setSync, onTimer } from './music.js';
 import { toast } from './fx.js';
 
 const M = () => app.music;
@@ -61,12 +61,12 @@ function renderHome() {
   $('#recent').innerHTML = recentSnap.map((t, i) => card(t, i, 'recent')).join('');
   $('#lists').innerHTML = m.lists.map((L) => `<button class="lc" data-list="${L.id}">${mosaic(L)}<span class="mc-t">${esc(L.name)}</span><span class="mc-a">${L.items.length} bài</span></button>`).join('') +
     '<button class="lc new" data-newlist="1"><span class="mos empty">+</span><span class="mc-t">Danh sách mới</span></button>';
-  const at = { focusList: 'fl', breakList: 'bl' };
-  const chip = (k, v) => `<button class="mchip" data-${at[k]}="${v.id}" aria-pressed="${m[k] === v.id}">${esc(v.name)}</button>`;
-  const none = (k) => `<button class="mchip" data-${at[k]}="" aria-pressed="${!m[k]}">Không</button>`;
-  $('#syncF').innerHTML = none('focusList') + m.lists.map((L) => chip('focusList', L)).join('');
-  $('#syncB').innerHTML = none('breakList') + m.lists.map((L) => chip('breakList', L)).join('');
+  const fc = (id, name) => `<button class="mchip" data-fl="${id}" aria-pressed="${m.focusList === id}">${esc(name)}</button>`;
+  const bc = (mode, id, name) => `<button class="mchip" data-bm="${mode}" data-bl="${id}" aria-pressed="${m.breakMode === mode && (mode !== 'list' || m.breakList === id)}">${esc(name)}</button>`;
+  $('#syncF').innerHTML = fc('', 'Bài đang nghe') + m.lists.map((L) => fc(L.id, L.name)).join('');
+  $('#syncB').innerHTML = bc('pause', '', 'Tạm dừng') + bc('play', '', 'Tiếp tục phát') + m.lists.map((L) => bc('list', L.id, L.name)).join('');
   $('#syncSw').setAttribute('aria-checked', !!m.sync);
+  $$('#syncF, #syncB').forEach((el) => el.classList.toggle('off', !m.sync));
   $('#mkey').value = m.key || '';
   const sh = $('#shelves');
   if (!sh.children.length) {
@@ -214,14 +214,12 @@ export function initMusicUI() {
     if (t.dataset.playall) { const l = listFor(t.dataset.playall); playNow(l, 0, t.dataset.playall === 'list' ? openList : ''); return; }
     if (t.dataset.shuffle) { const L = m.lists.find((l) => l.id === openList); m.shuffle = true; playNow(L.items, Math.floor(Math.random() * L.items.length), openList); return; }
     if (t.dataset.dellist) {
-      if (t.dataset.sure) { m.lists = m.lists.filter((l) => l.id !== openList); if (m.focusList === openList) m.focusList = ''; if (m.breakList === openList) m.breakList = ''; save(); return renderHome(); }
+      if (t.dataset.sure) { m.lists = m.lists.filter((l) => l.id !== openList); if (m.focusList === openList) m.focusList = ''; if (m.breakList === openList) { m.breakList = ''; if (m.breakMode === 'list') m.breakMode = 'pause'; } save(); return renderHome(); }
       t.dataset.sure = 1; t.querySelector('span').textContent = 'Bấm lần nữa để xoá'; return;
     }
-    if (t.dataset.fl != null || t.dataset.bl != null) {
-      const k = t.dataset.fl != null ? 'focusList' : 'breakList';
-      m[k] = t.dataset.fl ?? t.dataset.bl; if (m[k]) m.sync = true; save(); renderHome(); return;
-    }
-    if (t.id === 'syncSw') { m.sync = !m.sync; save(); renderHome(); return; }
+    if (t.dataset.fl != null) { m.focusList = t.dataset.fl; if (!m.sync) setSync(true); else { save(); onTimer(app.S.mode, app.S.st === 'running', true); } renderHome(); return; }
+    if (t.dataset.bm) { m.breakMode = t.dataset.bm; m.breakList = t.dataset.bl || m.breakList; if (!m.sync) setSync(true); else { save(); onTimer(app.S.mode, app.S.st === 'running', true); } renderHome(); return; }
+    if (t.id === 'syncSw') { setSync(!m.sync); renderHome(); return; }
     const src = t.dataset.src;
     if (src != null && t.dataset.i != null) {
       const list = listFor(src);

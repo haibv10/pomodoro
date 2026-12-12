@@ -25,7 +25,7 @@ export const AMB = [['none', 'Tắt'], ['rain', 'Mưa'], ['ocean', 'Sóng biển
 export const NAME = { focus: 'Tập trung', short: 'Nghỉ ngắn', long: 'Nghỉ dài' };
 export const COLOR = { focus: '#c63a23', short: '#18699c', long: '#4b45b8' };
 
-export const MDEF = { queue: [], idx: -1, src: '', shuffle: false, repeat: 'off', vol: 80, lastVol: 80, lists: [], focusList: '', breakList: '', sync: false, recent: [], key: '' };
+export const MDEF = { queue: [], idx: -1, src: '', shuffle: false, repeat: 'off', vol: 80, lastVol: 80, lists: [], focusList: '', breakList: '', sync: true, breakMode: 'pause', syncV: 2, recent: [], key: '' };
 
 export const app = {
   cfg: { ...DEF },
@@ -43,6 +43,8 @@ export function load(d) {
   app.hist = d.hist || [];
   app.notes = d.notes || [];
   app.music = { ...structuredClone(MDEF), ...(d.music || {}) };
+  // bản cũ: đồng bộ mặc định tắt → bật lên, giờ nghỉ tạm dừng nhạc
+  if (!app.music.syncV) Object.assign(app.music, { sync: true, breakMode: app.music.breakList ? 'list' : 'pause', syncV: 2 });
   if (app.cfg.amb === 'yt') app.cfg.amb = 'none';
   for (const [k, , lo, hi] of STEP) app.cfg[k] = Math.min(hi, Math.max(lo, Math.round(+app.cfg[k] || DEF[k])));
 }
