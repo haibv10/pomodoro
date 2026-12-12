@@ -1,4 +1,4 @@
-const CACHE = 'pomo-v9';
+const CACHE = 'pomo-v10';
 const FONT_HOST = /fonts\.(googleapis|gstatic)\.com$/;
 const FILES = [
   './',
@@ -53,7 +53,8 @@ async function store(request, response) {
 
 async function networkFirst(request) {
   try {
-    const response = await fetch(request);
+    const target = request.mode === 'navigate' ? request.url : request;
+    const response = await fetch(target, { cache: 'no-cache' });
     if (response.ok) store(request, response.clone());
     return response;
   } catch {
@@ -73,7 +74,7 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) => cache.addAll(FILES))
+      .then((cache) => cache.addAll(FILES.map((file) => new Request(file, { cache: 'reload' }))))
       .then(() => self.skipWaiting()),
   );
 });
