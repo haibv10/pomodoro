@@ -1,4 +1,4 @@
-const CACHE = 'pomo-v12';
+const CACHE = 'pomo-v13';
 const NETWORK_TIMEOUT = 3000;
 const FONT_HOST = /fonts\.(googleapis|gstatic)\.com$/;
 const FILES = [

@@ -45,12 +45,14 @@ export function hydrate(data) {
   app.history = asArray(data.hist);
   app.notes = asArray(data.notes);
   app.music = { ...structuredClone(DEFAULT_MUSIC), ...data.music };
-  migrate();
+  migrate(data);
 }
 
-function migrate() {
+function migrate(data) {
   const { music, settings, timer } = app;
-  if (!music.syncV) Object.assign(music, { sync: true, breakMode: music.breakList ? 'list' : 'pause', syncV: 2 });
+  if (data.music && !data.music.syncV) {
+    Object.assign(music, { sync: true, breakMode: music.breakList ? 'list' : 'pause', syncV: 2 });
+  }
   if (settings.amb === 'yt') settings.amb = 'none';
   for (const { key, min, max } of STEPPERS) {
     settings[key] = clamp(Math.round(+settings[key] || DEFAULT_SETTINGS[key]), min, max);

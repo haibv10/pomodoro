@@ -48,9 +48,10 @@ npm install
 npm run format     # định dạng code bằng Prettier
 npm run lint       # kiểm tra bằng ESLint
 npm run check      # kiểm tra danh sách file trong index.html, sw.js và các import
+npm test           # chạy test cho phần xử lý dữ liệu
 ```
 
-Khi thêm hoặc đổi tên file bất kỳ (JS, CSS, icon), cập nhật danh sách `FILES` và tăng `CACHE` trong `sw.js`. File CSS cần thêm thẻ `<link rel="stylesheet">` và file JS cần thêm dòng `<link rel="modulepreload">` trong `index.html`. Chạy `npm run check` để kiểm tra các danh sách này đã khớp với file thật chưa.
+Khi thêm hoặc đổi tên file bất kỳ (JS, CSS, icon), cập nhật danh sách `FILES` và tăng `CACHE` trong `sw.js`. File CSS cần thêm thẻ `<link rel="stylesheet">` và file JS cần thêm dòng `<link rel="modulepreload">` trong `index.html`. Chạy `npm run check` để kiểm tra các danh sách này đã khớp với file thật chưa. GitHub Actions tự chạy cả bốn lệnh kiểm tra mỗi lần push lên `main`.
 
 ### Tìm kiếm nhạc
 

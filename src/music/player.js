@@ -302,7 +302,7 @@ export function tickMusic() {
   const total = player.yt.getDuration?.() || 0;
   const live = total === 0 || Boolean(currentTrack()?.live || player.yt.getVideoData?.()?.isLive);
   const progress = total ? current / total : 0;
-  el.current.textContent = formatDuration(current);
+  el.current.textContent = live ? '' : formatDuration(current);
   el.duration.textContent = live ? 'LIVE' : formatDuration(total);
   el.seek.disabled = live;
   el.seek.value = String(Math.round(progress * 1000));
