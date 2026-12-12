@@ -4,6 +4,7 @@ const VIDEO_ID = /^[\w-]{11}$/;
 const RESULT_LIMIT = 24;
 const SERVER_LIMIT = 5;
 const SUGGEST_LIMIT = 7;
+const SUGGEST_TIMEOUT = 2500;
 const SHELF_TTL = 864e5;
 const INVIDIOUS_DIRECTORY = 'https://api.invidious.io/instances.json?sort_by=type,users';
 const PIPED_DIRECTORY = 'https://piped-instances.kavin.rocks/';
@@ -138,12 +139,12 @@ async function searchPiped(server, query) {
 
 const clean = (results) => results.filter((video) => isVideoId(video.id)).slice(0, RESULT_LIMIT);
 
-function firstAnswer(servers, query, searchServer) {
+function firstAnswer(servers, load) {
   return Promise.any(
     servers.map(async (server) => {
-      const results = clean(await searchServer(server, query));
-      if (!results.length) throw new Error('empty');
-      return [server, results];
+      const list = await load(server);
+      if (!list.length) throw new Error('empty');
+      return [server, list];
     }),
   );
 }
@@ -166,44 +167,57 @@ export async function search(query) {
     } catch {}
   }
   try {
-    const [server, results] = await firstAnswer(await invidiousServers(), query, searchInvidious);
+    const [server, results] = await firstAnswer(await invidiousServers(), async (url) =>
+      clean(await searchInvidious(url, query)),
+    );
     remember('inv', server);
     return results;
   } catch {}
   try {
-    const [server, results] = await firstAnswer(await pipedServers(), query, searchPiped);
+    const [server, results] = await firstAnswer(await pipedServers(), async (url) =>
+      clean(await searchPiped(url, query)),
+    );
     remember('pip', server);
     return results;
   } catch {}
   throw new Error('no-source');
 }
 
-let suggestId = 0;
+const cleanSuggestions = (list) =>
+  [
+    ...new Set(
+      list
+        .filter((item) => typeof item === 'string')
+        .map((item) => decodeEntities(item).trim())
+        .filter(Boolean),
+    ),
+  ].slice(0, SUGGEST_LIMIT);
 
-export function suggest(query) {
-  return new Promise((resolve) => {
-    const callback = `__sg${++suggestId}`;
-    const script = document.createElement('script');
-    let done = false;
-    const finish = (list) => {
-      if (done) return;
-      done = true;
-      delete window[callback];
-      script.remove();
-      resolve(list);
-    };
-    window[callback] = (data) =>
-      finish(
-        (data[1] || [])
-          .map((item) => (Array.isArray(item) ? item[0] : item))
-          .filter((item) => typeof item === 'string')
-          .slice(0, SUGGEST_LIMIT),
-      );
-    script.onerror = () => finish([]);
-    setTimeout(() => finish([]), 3000);
-    script.src = `https://suggestqueries.google.com/complete/search?client=youtube&ds=yt&hl=vi&q=${encodeURIComponent(query)}&callback=${callback}`;
-    document.head.appendChild(script);
-  });
+async function suggestInvidious(server, query) {
+  const data = await getJSON(`${server}/api/v1/search/suggestions?q=${encodeURIComponent(query)}`, SUGGEST_TIMEOUT);
+  return cleanSuggestions(data.suggestions || []);
+}
+
+async function suggestPiped(server, query) {
+  const data = await getJSON(`${server}/suggestions?query=${encodeURIComponent(query)}`, SUGGEST_TIMEOUT);
+  return cleanSuggestions(Array.isArray(data) ? data : []);
+}
+
+function localSuggestions(query) {
+  const needle = query.toLowerCase();
+  const { recent, lists } = app.music;
+  const titles = [...recent, ...lists.flatMap((list) => list.items)].map((track) => track.title || '');
+  return cleanSuggestions(titles.filter((title) => title.toLowerCase().includes(needle)));
+}
+
+export async function suggest(query) {
+  try {
+    return (await firstAnswer(await invidiousServers(), (url) => suggestInvidious(url, query)))[1];
+  } catch {}
+  try {
+    return (await firstAnswer(await pipedServers(), (url) => suggestPiped(url, query)))[1];
+  } catch {}
+  return localSuggestions(query);
 }
 
 export async function shelf(query) {

@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { DEFAULT_MUSIC, DEFAULT_SETTINGS, MINUTE, STEPPERS } from '../src/core/config.js';
+import { DATA_VERSION } from '../src/core/migrations.js';
 import { app, duration, hydrate, remaining, serialize } from '../src/core/store.js';
 
 test('hydrate đọc dữ liệu đầy đủ và serialize trả lại đúng khoá cũ', () => {
   const data = {
+    v: DATA_VERSION,
     cfg: { ...DEFAULT_SETTINGS, focus: 50, goal: 6 },
     S: { mode: 'short', st: 'paused', end: 0, left: 120000, cyc: 2, started: 1 },
     tasks: [{ id: 1, n: 'Học', e: 2, d: 1, ok: false }],
@@ -35,7 +37,7 @@ test('hydrate chuyển dữ liệu bản cũ sang định dạng mới', () => {
   assert.equal(app.timer.st, 'idle');
   assert.equal(app.music.sync, true);
   assert.equal(app.music.breakMode, 'list');
-  assert.equal(app.music.syncV, DEFAULT_MUSIC.syncV);
+  assert.equal('syncV' in app.music, false);
 });
 
 test('hydrate bỏ qua dữ liệu sai kiểu', () => {

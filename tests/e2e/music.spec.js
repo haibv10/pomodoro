@@ -42,3 +42,22 @@ test('tìm kiếm khi không có mạng báo lỗi và cho thử lại', async (
   await expect(page.locator('#mres h2')).toHaveText('Chưa tìm được lúc này', { timeout: 15000 });
   await expect(page.locator('[data-again]')).toBeVisible();
 });
+
+test('gợi ý tìm kiếm khi không có mạng lấy từ bài đã nghe, không chèn script ngoài', async ({ page }) => {
+  await page.evaluate(() => {
+    const track = (id, title) => ({ id, title, author: 'Lofi Girl' });
+    const data = {
+      v: 2,
+      music: { recent: [track('aaaaaaaaaaa', 'Lofi hip hop radio'), track('bbbbbbbbbbb', 'Piano for study')] },
+    };
+    localStorage.setItem('pomo.v2', JSON.stringify(data));
+  });
+  await page.reload();
+  const scriptsBefore = await page.locator('script').count();
+  await page.click('#musB');
+  await page.locator('#mq').pressSequentially('lofi');
+  await expect(page.locator('#sug button')).toHaveText(['Lofi hip hop radio'], { timeout: 15000 });
+  expect(await page.locator('script').count()).toBe(scriptsBefore);
+  await page.click('#sug button');
+  await expect(page.locator('#mq')).toHaveValue('Lofi hip hop radio');
+});

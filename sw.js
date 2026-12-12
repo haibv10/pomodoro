@@ -1,4 +1,4 @@
-const CACHE = 'pomo-96407aeabd9a';
+const CACHE = 'pomo-a44fa699da47';
 const NETWORK_TIMEOUT = 3000;
 const FONT_HOST = /fonts\.(googleapis|gstatic)\.com$/;
 const FILES = [
@@ -16,6 +16,7 @@ const FILES = [
   'src/main.js',
   'src/core/config.js',
   'src/core/dom.js',
+  'src/core/migrations.js',
   'src/core/signal.js',
   'src/core/store.js',
   'src/core/util.js',

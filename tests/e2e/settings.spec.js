@@ -60,7 +60,8 @@ test('dữ liệu nhập độc hại không chèn được HTML', async ({ page
   const backup = {
     tasks: [{ id: 1, n: evil, e: 1, d: 0, ok: false }],
     notes: [evil],
-    music: { lists: [{ id: evil, name: evil, items: [] }], syncV: 2 },
+    v: 2,
+    music: { lists: [{ id: evil, name: evil, items: [] }] },
   };
   await page.click('#openSet');
   await page.click('#bImp');
@@ -71,4 +72,23 @@ test('dữ liệu nhập độc hại không chèn được HTML', async ({ page
   await expect(page.locator('#lists .lc').first()).toContainText(evil);
   expect(await page.locator('img[src=x]').count()).toBe(0);
   expect(await page.evaluate(() => window.__pwned)).toBeUndefined();
+});
+
+test('mở trang với dữ liệu bản cũ được chuyển sang định dạng mới', async ({ page }) => {
+  await page.evaluate(() => {
+    const legacy = { cfg: { amb: 'yt', focus: 40 }, music: { breakList: 'l1', sync: false, lists: [] } };
+    localStorage.clear();
+    localStorage.setItem('pomo.v1', JSON.stringify(legacy));
+  });
+  await page.reload();
+  await expect(page.locator('#time')).toHaveText('40:00');
+  const state = await appState(page);
+  expect(state.settings.amb).toBe('none');
+  expect(state.music).toMatchObject({ sync: true, breakMode: 'list' });
+  await page.waitForTimeout(300);
+  await page.click('#go');
+  await page.waitForTimeout(300);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('pomo.v2')));
+  expect(saved.v).toBe(2);
+  expect('syncV' in saved.music).toBe(false);
 });

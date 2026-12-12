@@ -7,6 +7,7 @@ import {
   STEPPERS,
   STORAGE_KEY,
 } from './config.js';
+import { DATA_VERSION, migrate } from './migrations.js';
 import { createSignal } from './signal.js';
 import { clamp } from './util.js';
 
@@ -36,7 +37,8 @@ export const activeTask = () => app.tasks.find((task) => task.id === app.activeT
 
 const asArray = (value) => (Array.isArray(value) ? value : []);
 
-export function hydrate(data) {
+export function hydrate(saved) {
+  const data = migrate(saved);
   app.settings = { ...DEFAULT_SETTINGS, ...data.cfg };
   if (data.S) Object.assign(app.timer, data.S);
   app.tasks = asArray(data.tasks);
@@ -45,15 +47,11 @@ export function hydrate(data) {
   app.history = asArray(data.hist);
   app.notes = asArray(data.notes);
   app.music = { ...structuredClone(DEFAULT_MUSIC), ...data.music };
-  if (data.music && !data.music.syncV) {
-    Object.assign(app.music, { sync: true, breakMode: app.music.breakList ? 'list' : 'pause' });
-  }
   normalize();
 }
 
 function normalize() {
   const { settings, timer } = app;
-  if (settings.amb === 'yt') settings.amb = 'none';
   for (const { key, min, max } of STEPPERS) {
     settings[key] = clamp(Math.round(+settings[key] || DEFAULT_SETTINGS[key]), min, max);
   }
@@ -72,7 +70,7 @@ export function restore() {
 
 export function serialize(withTimer) {
   const { settings, timer, tasks, activeTaskId, log, history, notes, music } = app;
-  const data = { cfg: settings, tasks, log, hist: history, notes, music };
+  const data = { v: DATA_VERSION, cfg: settings, tasks, log, hist: history, notes, music };
   return withTimer ? { ...data, S: timer, act: activeTaskId } : data;
 }
 

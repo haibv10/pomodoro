@@ -68,7 +68,6 @@ export const DEFAULT_MUSIC = {
   breakList: '',
   sync: true,
   breakMode: 'pause',
-  syncV: 2,
   recent: [],
   key: '',
 };
