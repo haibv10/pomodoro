@@ -2,7 +2,7 @@ import { AMBIENTS, BELLS, MINUTE, MODE_NAME, PRESETS, STEPPERS } from '../core/c
 import { $, $$, escapeHtml, replayClass, setInert } from '../core/dom.js';
 import { app, changes, duration, hydrate, isRunning, save, serialize } from '../core/store.js';
 import { clamp } from '../core/util.js';
-import { isAmbientOn, previewAmbient, setAmbientVolume, syncAmbient } from '../audio/ambient.js';
+import { previewAmbient, setAmbientVolume, syncAmbient } from '../audio/ambient.js';
 import { ring } from '../audio/bell.js';
 import { customTrack, setCustomTrack } from '../audio/custom-track.js';
 import { setMode } from '../timer/timer.js';
@@ -76,7 +76,7 @@ export const isSettingsOpen = () => document.body.classList.contains('set');
 
 export function toggleAmbient() {
   const { settings } = app;
-  if (isAmbientOn()) settings.amb = 'none';
+  if (settings.amb !== 'none') settings.amb = 'none';
   else {
     if (settings.amb === 'none') settings.amb = 'rain';
     previewAmbient();

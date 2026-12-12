@@ -37,7 +37,11 @@ export const currentTrack = () => music().queue[music().idx] || null;
 
 export const isPlaying = () => player.wanted && (player.state === STATE.PLAYING || player.state === STATE.BUFFERING);
 
-const toTrack = (item) => ({ id: item.id, title: item.title || '', author: item.author || '' });
+function toTrack(item) {
+  const track = { id: item.id, title: item.title || '', author: item.author || '' };
+  if (item.live) track.live = true;
+  return track;
+}
 
 const needsReload = () => !player.ready || [STATE.ENDED, STATE.UNSTARTED, STATE.CUED].includes(player.state);
 
@@ -296,7 +300,7 @@ export function tickMusic() {
   if (!player.ready || el.bar.hidden || player.seeking) return;
   const current = player.yt.getCurrentTime?.() || 0;
   const total = player.yt.getDuration?.() || 0;
-  const live = total === 0 || Boolean(currentTrack()?.live);
+  const live = total === 0 || Boolean(currentTrack()?.live || player.yt.getVideoData?.()?.isLive);
   const progress = total ? current / total : 0;
   el.current.textContent = formatDuration(current);
   el.duration.textContent = live ? 'LIVE' : formatDuration(total);

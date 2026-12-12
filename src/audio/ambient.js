@@ -15,8 +15,6 @@ const ambient = { on: false, nodes: [], gain: null, timers: [], previewTimer: 0,
 const noiseBuffers = {};
 let context = null;
 
-export const isAmbientOn = () => ambient.on;
-
 function renderNoise(kind, length) {
   const samples = new Float32Array(length);
   let brown = 0;
@@ -242,9 +240,16 @@ export function wantsAmbient() {
   return settings.amb !== 'none' && isRunning() && (timer.mode === 'focus' || !settings.ambFocus);
 }
 
+function endPreview() {
+  clearTimeout(ambient.previewTimer);
+  ambient.previewTimer = 0;
+}
+
 export function syncAmbient(force) {
   const wanted = wantsAmbient();
-  if (!force && wanted === ambient.on) return;
+  const previewing = ambient.previewTimer !== 0 && app.settings.amb !== 'none';
+  if (force) endPreview();
+  else if (wanted === ambient.on || (previewing && !wanted)) return;
   if (wanted) startAmbient();
   else stopAmbient();
 }
@@ -254,9 +259,12 @@ export function previewAmbient() {
     syncAmbient(true);
     return;
   }
+  endPreview();
   startAmbient();
-  clearTimeout(ambient.previewTimer);
-  ambient.previewTimer = setTimeout(() => syncAmbient(), PREVIEW_TIME);
+  ambient.previewTimer = setTimeout(() => {
+    ambient.previewTimer = 0;
+    syncAmbient();
+  }, PREVIEW_TIME);
 }
 
 export function setAmbientVolume(volume) {

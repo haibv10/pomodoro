@@ -364,7 +364,8 @@ function onBodyClick(event) {
 function onMenuClick(event) {
   const button = event.target.closest('button');
   if (!button || !pendingItem) return;
-  const item = { id: pendingItem.id, title: pendingItem.title, author: pendingItem.author };
+  const { id, title, author, live } = pendingItem;
+  const item = live ? { id, title, author, live } : { id, title, author };
   if (button.dataset.q) {
     const playNext = button.dataset.q === 'next';
     enqueue(item, playNext);
