@@ -9,11 +9,13 @@ export const thumb = (id, q = 'mqdefault') => `https://i.ytimg.com/vi/${okId(id)
 export const cur = () => M().queue[M().idx] || null;
 export const fmtS = (s) => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return (h ? h + ':' + p2(m) : m) + ':' + p2(s % 60); };
 
-let P = null, ready = false, api = 'idle', pending = null, state = -1, seeking = false;
+// want: người dùng có muốn nhạc đang phát không. YouTube đôi khi bỏ qua lệnh dừng khi bài
+// đang tải rồi vẫn tự phát, nên mọi trạng thái 'đang phát' trái với want đều bị dừng lại.
+let P = null, ready = false, api = 'idle', pending = null, state = -1, seeking = false, want = false, closed = false;
 const listeners = [];
 export const onMusic = (f) => listeners.push(f);
 const notify = () => listeners.forEach((f) => f());
-export const playing = () => state === 1 || state === 3;
+export const playing = () => want && (state === 1 || state === 3);
 
 // ---- nạp YouTube IFrame API khi cần ----
 function loadAPI() {
@@ -49,7 +51,8 @@ const withP = (f) => { if (ready) f(); else { pending = f; loadAPI(); } };
 
 function onState(s) {
   state = s;
-  if (s === 0) next(true);
+  if ((s === 1 || s === 3) && !want) { closed ? P.stopVideo() : P.pauseVideo(); if (s === 1) return; }
+  if (s === 0 && want) next(true);
   if (s === 1) {
     const t = cur(), d = P.getVideoData?.();
     if (t && d && d.title && !t.title) { t.title = d.title; t.author = d.author || ''; save(); }
@@ -61,7 +64,7 @@ function onState(s) {
 export function playIdx(i) {
   const m = M();
   if (i < 0 || i >= m.queue.length) return;
-  m.idx = i;
+  m.idx = i; want = true; closed = false;
   const t = cur();
   m.recent = [t, ...m.recent.filter((x) => x.id !== t.id)].slice(0, 20);
   showBar();
@@ -84,7 +87,7 @@ export function enqueue(item, nextUp) {
 export function next(auto) {
   const m = M(), n = m.queue.length;
   if (!n) return;
-  if (auto && m.repeat === 'one') { withP(() => { P.seekTo(0, true); P.playVideo(); }); return; }
+  if (auto && m.repeat === 'one') { want = true; withP(() => { P.seekTo(0, true); P.playVideo(); }); return; }
   let i = m.shuffle && n > 1 ? (m.idx + 1 + Math.floor(Math.random() * (n - 1))) % n : m.idx + 1;
   if (i >= n) { if (m.repeat === 'all' || !auto) i = 0; else { state = 0; renderBar(); return; } }
   playIdx(i);
@@ -94,12 +97,16 @@ export function prev() {
   if (ready && P.getCurrentTime() > 3) { P.seekTo(0, true); return; }
   playIdx(m.idx > 0 ? m.idx - 1 : m.queue.length - 1);
 }
-export const play = () => { if (cur()) withP(() => P.playVideo()); };
-export const pause = () => { if (ready) P.pauseVideo(); };
+export const play = () => { if (cur()) { want = true; withP(() => P.playVideo()); } };
+export function pause() {
+  want = false;
+  if (ready) P.pauseVideo();
+  else { pending = null; if (state === 3) { state = -1; renderBar(); notify(); } } // chưa nạp xong: huỷ lệnh phát đang chờ
+}
 export function togglePlay() {
   if (!cur()) return;
   if (playing()) pause();
-  else if (!ready || state === 0 || state === -1) playIdx(M().idx);
+  else if (!ready || state === 0 || state === -1 || state === 5) playIdx(M().idx);
   else play();
 }
 export function setVol(v) { M().vol = v; if (ready) { P.setVolume(v); if (v > 0) P.unMute(); } save(); }
@@ -111,7 +118,9 @@ export function removeAt(i) {
   save(); notify();
 }
 export function stop() {
-  pause();
+  want = false; closed = true; pending = null;
+  if (ready) P.stopVideo();
+  state = -1;
   M().idx = -1; save(); // đã tắt trình phát: phiên sau không tự mở lại
   $('#np').hidden = true; $('#vbox').hidden = true; $('#vbox').classList.remove('big');
   document.body.classList.remove('np-on');
@@ -125,7 +134,7 @@ export function stop() {
 let lastKey = '', driving = false;
 function resume() {
   if (!cur()) return;
-  if (!ready || state === 0 || state === -1) playIdx(M().idx); else P.playVideo();
+  if (!ready || state === 0 || state === -1 || state === 5) playIdx(M().idx); else { want = true; P.playVideo(); }
 }
 export function onTimer(mode, running, force) {
   const m = M();

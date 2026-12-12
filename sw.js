@@ -1,5 +1,5 @@
 // Service worker: lưu sẵn file của trang để mở được khi không có mạng
-const CACHE = 'pomo-v7';
+const CACHE = 'pomo-v8';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'css/base.css', 'css/hero.css', 'css/panels.css', 'css/drawer.css', 'css/music.css',
