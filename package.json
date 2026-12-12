@@ -7,10 +7,12 @@
     "format:check": "prettier --check .",
     "lint": "eslint .",
     "check": "node scripts/check-files.js",
-    "test": "node --test \"tests/**/*.test.js\""
+    "test": "node --test \"tests/**/*.test.js\"",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
     "eslint": "^10.17.0",
     "globals": "^17.15.0",
     "prettier": "^3.10.2"

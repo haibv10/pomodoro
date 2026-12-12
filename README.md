@@ -36,6 +36,9 @@ src/
   audio/                 chuông, âm thanh nền, file nhạc riêng (Web Audio, IndexedDB)
   music/                 trình phát YouTube, đồng bộ với đồng hồ, tìm kiếm, màn hình Nhạc
   ui/                    vẽ giao diện, việc, ghi chú, thống kê, cài đặt, phím tắt, hoàn tác
+scripts/check-files.js   kiểm tra danh sách file, import và tên CACHE
+tests/                   test xử lý dữ liệu (node:test)
+tests/e2e/               test giao diện (Playwright)
 ```
 
 Không cần build. Chạy thử trên máy: `python -m http.server` rồi mở `http://localhost:8000`.
@@ -49,9 +52,11 @@ npm run format     # định dạng code bằng Prettier
 npm run lint       # kiểm tra bằng ESLint
 npm run check      # kiểm tra danh sách file trong index.html, sw.js và các import
 npm test           # chạy test cho phần xử lý dữ liệu
+npx playwright install chromium   # cài trình duyệt cho test giao diện (một lần)
+npm run test:e2e   # test giao diện bằng Playwright (máy tính và điện thoại)
 ```
 
-Khi thêm hoặc đổi tên file (JS, CSS, icon), thêm nó vào danh sách `FILES` trong `sw.js`. File CSS cần thẻ `<link rel="stylesheet">` và file JS cần dòng `<link rel="modulepreload">` trong `index.html`. Sau mỗi lần sửa file của trang, chạy `npm run check -- --fix` để cập nhật `CACHE` trong `sw.js`: tên cache được tính từ nội dung file, nên không cần tăng bằng tay. GitHub Actions chạy cả bốn lệnh kiểm tra mỗi lần push lên `main` và báo lỗi nếu quên.
+Khi thêm hoặc đổi tên file (JS, CSS, icon), thêm nó vào danh sách `FILES` trong `sw.js`. File CSS cần thẻ `<link rel="stylesheet">` và file JS cần dòng `<link rel="modulepreload">` trong `index.html`. Sau mỗi lần sửa file của trang, chạy `npm run check -- --fix` để cập nhật `CACHE` trong `sw.js`: tên cache được tính từ nội dung file, nên không cần tăng bằng tay. GitHub Actions chạy tất cả các lệnh kiểm tra và test giao diện mỗi lần push lên `main`, và báo lỗi nếu quên.
 
 ### Tìm kiếm nhạc
 
