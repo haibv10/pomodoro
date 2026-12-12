@@ -49,7 +49,7 @@ npm run format     # định dạng code bằng Prettier
 npm run lint       # kiểm tra bằng ESLint
 ```
 
-Khi thêm hoặc đổi tên file, cập nhật danh sách `FILES` và tăng `CACHE` trong `sw.js`.
+Khi thêm hoặc đổi tên file JS, cập nhật danh sách `FILES` và tăng `CACHE` trong `sw.js`, và thêm dòng `modulepreload` tương ứng trong `index.html`.
 
 ### Tìm kiếm nhạc
 
