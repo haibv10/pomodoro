@@ -13,6 +13,7 @@ export default [
     },
     rules: {
       'no-empty': ['error', { allowEmptyCatch: true }],
+      'no-unused-vars': ['error', { ignoreRestSiblings: true }],
       'no-var': 'error',
       'prefer-const': 'error',
       'object-shorthand': 'error',

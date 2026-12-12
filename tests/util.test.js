@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { MINUTE } from '../src/core/config.js';
 import { clamp, clockTime, dayKey, formatCountdown, formatDuration, pad2, random } from '../src/core/util.js';
 
 test('clamp giữ giá trị trong khoảng và ưu tiên min khi khoảng ngược', () => {
@@ -28,7 +29,7 @@ test('clockTime theo giờ địa phương', () => {
 });
 
 test('formatCountdown làm tròn lên giây và thêm giờ khi cần', () => {
-  assert.equal(formatCountdown(25 * 60000), '25:00');
+  assert.equal(formatCountdown(25 * MINUTE), '25:00');
   assert.equal(formatCountdown(59001), '01:00');
   assert.equal(formatCountdown(1), '00:01');
   assert.equal(formatCountdown(0), '00:00');

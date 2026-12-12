@@ -25,6 +25,7 @@ const player = {
   wanted: false,
   closed: false,
   failures: 0,
+  live: false,
 };
 const el = {};
 
@@ -110,9 +111,18 @@ function onStateChange(state) {
   if (state === STATE.PLAYING) {
     player.failures = 0;
     fillTrackInfo();
+    detectLive();
   }
   renderBar();
   musicChanges.emit();
+}
+
+function detectLive() {
+  const track = currentTrack();
+  if (!track || track.live || !player.yt.getVideoData?.()?.isLive) return;
+  track.live = true;
+  player.live = true;
+  save();
 }
 
 function fillTrackInfo() {
@@ -143,6 +153,7 @@ export function playIndex(index) {
   player.wanted = true;
   player.closed = false;
   const track = currentTrack();
+  player.live = Boolean(track.live);
   state.recent = [track, ...state.recent.filter((item) => item.id !== track.id)].slice(0, RECENT_LIMIT);
   showBar();
   if (player.api === 'blocked') markBlocked();
@@ -300,7 +311,7 @@ export function tickMusic() {
   if (!player.ready || el.bar.hidden || player.seeking) return;
   const current = player.yt.getCurrentTime?.() || 0;
   const total = player.yt.getDuration?.() || 0;
-  const live = total === 0 || Boolean(currentTrack()?.live || player.yt.getVideoData?.()?.isLive);
+  const { live } = player;
   const progress = total ? current / total : 0;
   el.current.textContent = live ? '' : formatDuration(current);
   el.duration.textContent = live ? 'LIVE' : formatDuration(total);

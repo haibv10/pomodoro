@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { DEFAULT_MUSIC, DEFAULT_SETTINGS, MINUTE } from '../src/core/config.js';
+import { DEFAULT_MUSIC, DEFAULT_SETTINGS, MINUTE, STEPPERS } from '../src/core/config.js';
 import { app, duration, hydrate, remaining, serialize } from '../src/core/store.js';
 
 test('hydrate đọc dữ liệu đầy đủ và serialize trả lại đúng khoá cũ', () => {
@@ -15,15 +15,10 @@ test('hydrate đọc dữ liệu đầy đủ và serialize trả lại đúng k
     music: { ...DEFAULT_MUSIC, vol: 40 },
   };
   hydrate(structuredClone(data));
-  assert.equal(app.settings.focus, 50);
-  assert.equal(app.timer.mode, 'short');
-  assert.equal(app.timer.st, 'paused');
-  assert.equal(app.activeTaskId, 1);
   assert.equal(remaining(), 120000);
   assert.deepEqual(serialize(true), data);
-  const exported = serialize(false);
-  assert.equal('S' in exported, false);
-  assert.equal('act' in exported, false);
+  const { S, act, ...exported } = data;
+  assert.deepEqual(serialize(false), exported);
 });
 
 test('hydrate chuyển dữ liệu bản cũ sang định dạng mới', () => {
@@ -32,7 +27,7 @@ test('hydrate chuyển dữ liệu bản cũ sang định dạng mới', () => {
     S: { mode: 'khac', st: 'lạ' },
     music: { breakList: 'l1', sync: false },
   });
-  assert.equal(app.settings.focus, 180);
+  assert.equal(app.settings.focus, STEPPERS.find((stepper) => stepper.key === 'focus').max);
   assert.equal(app.settings.short, DEFAULT_SETTINGS.short);
   assert.equal(app.settings.every, 3);
   assert.equal(app.settings.amb, 'none');
@@ -40,7 +35,7 @@ test('hydrate chuyển dữ liệu bản cũ sang định dạng mới', () => {
   assert.equal(app.timer.st, 'idle');
   assert.equal(app.music.sync, true);
   assert.equal(app.music.breakMode, 'list');
-  assert.equal(app.music.syncV, 2);
+  assert.equal(app.music.syncV, DEFAULT_MUSIC.syncV);
 });
 
 test('hydrate bỏ qua dữ liệu sai kiểu', () => {

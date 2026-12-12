@@ -51,7 +51,7 @@ npm run check      # kiểm tra danh sách file trong index.html, sw.js và các
 npm test           # chạy test cho phần xử lý dữ liệu
 ```
 
-Khi thêm hoặc đổi tên file bất kỳ (JS, CSS, icon), cập nhật danh sách `FILES` và tăng `CACHE` trong `sw.js`. File CSS cần thêm thẻ `<link rel="stylesheet">` và file JS cần thêm dòng `<link rel="modulepreload">` trong `index.html`. Chạy `npm run check` để kiểm tra các danh sách này đã khớp với file thật chưa. GitHub Actions tự chạy cả bốn lệnh kiểm tra mỗi lần push lên `main`.
+Khi thêm hoặc đổi tên file (JS, CSS, icon), thêm nó vào danh sách `FILES` trong `sw.js`. File CSS cần thẻ `<link rel="stylesheet">` và file JS cần dòng `<link rel="modulepreload">` trong `index.html`. Sau mỗi lần sửa file của trang, chạy `npm run check -- --fix` để cập nhật `CACHE` trong `sw.js`: tên cache được tính từ nội dung file, nên không cần tăng bằng tay. GitHub Actions chạy cả bốn lệnh kiểm tra mỗi lần push lên `main` và báo lỗi nếu quên.
 
 ### Tìm kiếm nhạc
 

@@ -1,4 +1,5 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -6,6 +7,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => readFileSync(join(root, file), 'utf8');
 const toPosix = (path) => path.split(sep).join('/');
 const problems = [];
+const fix = process.argv.includes('--fix');
 
 function listFiles(folder, pattern) {
   const found = [];
@@ -32,6 +34,22 @@ function exportedNames(file) {
   return new Set(
     [...source.matchAll(/export\s+(?:async\s+)?(?:function|const|let|class)\s+([\w$]+)/g)].map((match) => match[1]),
   );
+}
+
+function checkCacheName() {
+  const hash = createHash('sha256');
+  for (const file of ['index.html', 'manifest.webmanifest', ...cached].filter((path) => existsSync(join(root, path)))) {
+    hash.update(file).update(readFileSync(join(root, file)));
+  }
+  const expected = `pomo-${hash.digest('hex').slice(0, 12)}`;
+  const current = worker.match(/const CACHE = '([^']+)';/)?.[1];
+  if (current === expected) return;
+  if (fix) {
+    writeFileSync(join(root, 'sw.js'), worker.replace(`const CACHE = '${current}';`, `const CACHE = '${expected}';`));
+    console.log(`Đã đổi CACHE trong sw.js thành ${expected}`);
+    return;
+  }
+  problems.push(`sw.js: CACHE phải là '${expected}' vì file đã đổi (chạy npm run check -- --fix)`);
 }
 
 function checkImports(modules) {
@@ -71,6 +89,7 @@ compare('index.html modulepreload', modules, preloads);
 compare('index.html stylesheet', styles, stylesheets);
 compare('sw.js FILES', [...modules, ...styles, ...icons].sort(), cached);
 checkImports(modules);
+checkCacheName();
 
 if (problems.length) {
   problems.forEach((problem) => console.error(problem));
