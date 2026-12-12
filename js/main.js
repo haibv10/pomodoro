@@ -28,7 +28,9 @@ const sw = (m) => { if (app.S.mode !== m) guarded('Đã chuyển chế độ', (
 document.addEventListener('keydown', (e) => {
   const B = document.body;
   if (e.key === 'Escape') { if (B.classList.contains('mus-on')) openMusic(false); else if (B.classList.contains('set')) openSet(false); else B.classList.remove('zen'); return; }
-  if (/INPUT|TEXTAREA/.test(e.target.tagName) || e.target.isContentEditable || e.ctrlKey || e.metaKey || e.altKey || B.classList.contains('set') || $('#keys').open) return;
+  if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || B.classList.contains('set') || $('#keys').open) return;
+  // Space/Enter trên nút đang được chọn bằng bàn phím: để trình duyệt bấm nút đó
+  if ((e.key === ' ' || e.key === 'Enter') && e.target.closest('button, a, summary, [role=switch], [role=tab]')) return;
   const mk = { k: userToggle, '.': () => next(), ',': prev, l: () => openMusic(!B.classList.contains('mus-on')) }[e.key.toLowerCase()];
   if (mk) { e.preventDefault(); mk(); return; }
   if (B.classList.contains('mus-on')) return;

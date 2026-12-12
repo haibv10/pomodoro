@@ -4,7 +4,8 @@ import { toast } from './fx.js';
 import { start as tStart, pause as tPause } from './timer.js';
 
 const M = () => app.music;
-export const thumb = (id, q = 'mqdefault') => `https://i.ytimg.com/vi/${id}/${q}.jpg`;
+const okId = (id) => /^[\w-]{11}$/.test(id) ? id : '';
+export const thumb = (id, q = 'mqdefault') => `https://i.ytimg.com/vi/${okId(id)}/${q}.jpg`;
 export const cur = () => M().queue[M().idx] || null;
 export const fmtS = (s) => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return (h ? h + ':' + p2(m) : m) + ':' + p2(s % 60); };
 
@@ -39,6 +40,7 @@ function loadAPI() {
 document.addEventListener('securitypolicyviolation', (e) => { if (/youtube/i.test(e.blockedURI || '')) blocked(); });
 function blocked() {
   api = 'blocked';
+  if (state === 3) { state = -1; renderBar(); }
   $('#vblock').hidden = false;
   const t = cur();
   $('#vOpen').href = t ? 'https://www.youtube.com/watch?v=' + t.id : 'https://www.youtube.com';
@@ -110,6 +112,7 @@ export function removeAt(i) {
 }
 export function stop() {
   pause();
+  M().idx = -1; save(); // đã tắt trình phát: phiên sau không tự mở lại
   $('#np').hidden = true; $('#vbox').hidden = true; $('#vbox').classList.remove('big');
   document.body.classList.remove('np-on');
   notify();
@@ -229,7 +232,7 @@ export function initPlayer() {
   $('#npBig').onclick = big; $('#vShrink').onclick = big; $('#vShield').onclick = big;
   // kéo thả + đổi kích thước video khi phóng to
   const cl = (v, a, b) => Math.min(Math.max(v, a), Math.max(a, b));
-  let mode = null, sx = 0, sy = 0, ox = 0, oy = 0, ow = 0;
+  let mode = null, moved = false, sx = 0, sy = 0, ox = 0, oy = 0, ow = 0;
   const fit = () => {
     if (!vb.classList.contains('big') || !vb.style.top) return;
     const w = Math.min(parseFloat(vb.style.getPropertyValue('--w')) || vb.offsetWidth, innerWidth - 16), h = w * .5625;
@@ -240,12 +243,14 @@ export function initPlayer() {
   const down = (m) => (e) => {
     if (e.target.closest('button') || !vb.classList.contains('big')) return;
     const r = vb.getBoundingClientRect();
-    mode = m; sx = e.clientX; sy = e.clientY; ox = r.left; oy = r.top; ow = r.width;
+    mode = m; moved = false; sx = e.clientX; sy = e.clientY; ox = r.left; oy = r.top; ow = r.width;
     vb.classList.add('drag'); e.currentTarget.setPointerCapture(e.pointerId); e.preventDefault();
   };
   const move = (e) => {
     if (!mode) return;
     const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (!moved && Math.hypot(dx, dy) < 4) return; // ngưỡng: bấm nhầm không tính là kéo
+    moved = true;
     if (mode === 'move') {
       const w = vb.offsetWidth, h = vb.offsetHeight;
       Object.assign(vb.style, { left: cl(ox + dx, 8, innerWidth - w - 8) + 'px', top: cl(oy + dy, 8, innerHeight - h - 8) + 'px', bottom: 'auto' });
@@ -255,7 +260,7 @@ export function initPlayer() {
       Object.assign(vb.style, { left: ox + 'px', top: oy + 'px', bottom: 'auto' });
     }
   };
-  const up = () => { if (!mode) return; mode = null; vb.classList.remove('drag'); saved = { l: vb.style.left, t: vb.style.top, w: vb.style.getPropertyValue('--w') || vb.offsetWidth + 'px' }; };
+  const up = () => { if (!mode) return; mode = null; vb.classList.remove('drag'); if (!moved || !vb.style.top) return; saved = { l: vb.style.left, t: vb.style.top, w: vb.style.getPropertyValue('--w') || vb.offsetWidth + 'px' }; };
   for (const [el, m] of [[$('#vGrip'), 'move'], [$('#vResize'), 'size']]) {
     el.addEventListener('pointerdown', down(m)); el.addEventListener('pointermove', move);
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);

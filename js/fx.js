@@ -55,7 +55,8 @@ export function bubbles(on) {
 // đồng hồ: mỗi chữ số là một ô, chỉ ô đổi giá trị mới cuộn
 let cells = [];
 export function setTime(el, str) {
-  if (cells.length !== str.length || RM.matches) {
+  if (RM.matches) { if (el.textContent !== str) { el.textContent = str; cells = []; } return; }
+  if (cells.length !== str.length) {
     el.innerHTML = [...str].map((c) => `<span class="${c === ':' ? 'c' : 'd'}">${c}</span>`).join('');
     cells = [...el.children];
     return;

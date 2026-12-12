@@ -34,7 +34,8 @@ export function openMusic(on = true) {
   p.setAttribute('aria-hidden', !on); p.inert = !on;
   // giữ Tab trong màn hình Nhạc (thanh Đang phát vẫn dùng được)
   document.querySelectorAll('.hero, main, .band.hide-z').forEach((el) => (el.inert = on));
-  if (on) { opener = document.activeElement; renderHome(); setTimeout(() => $('#mq').focus({ preventScroll: true }), 350); }
+  // chỉ tự đặt con trỏ vào ô tìm kiếm trên máy có chuột (điện thoại sẽ bật bàn phím che màn hình)
+  if (on) { opener = document.activeElement; renderHome(); if (matchMedia('(pointer: fine)').matches) setTimeout(() => $('#mq').focus({ preventScroll: true }), 350); }
   else if (opener && opener.isConnected) opener.focus({ preventScroll: true });
 }
 
@@ -204,7 +205,7 @@ export function initMusicUI() {
     const t = e.target.closest('button, li');
     if (!t) return;
     const m = M();
-    if (t.dataset.add != null) { const li = t.closest('[data-src]'); addMenu(itemFor(li.dataset.src, +t.dataset.add), t); return; }
+    if (t.dataset.add != null) { const li = t.closest('[data-src]'), it = itemFor(li.dataset.src, +t.dataset.add); if (it) addMenu(it, t); return; }
     if (t.dataset.rm != null) { const L = m.lists.find((l) => l.id === openList); L.items.splice(+t.dataset.rm, 1); save(); renderList(openList); return; }
     if (t.dataset.home) { $('#mq').value = ''; return renderHome(); }
     if (t.dataset.again) return doSearch(resQ);

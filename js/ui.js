@@ -45,17 +45,21 @@ const pill = () => {
 };
 
 // ---------- hoàn tác: giữ lại trạng thái trước một thao tác làm mất dữ liệu ----------
-const snapState = () => structuredClone({ S: app.S, tasks: app.tasks, notes: app.notes, cfg: app.cfg, act: app.act });
-function restoreState(s) {
-  Object.assign(app.S, s.S); app.tasks = s.tasks; app.notes = s.notes; app.cfg = s.cfg; app.act = s.act;
+// scope 'timer': đồng hồ + cài đặt; scope 'data': chỉ việc cần làm / ghi chú
+const snapState = (scope) => structuredClone(scope === 'data' ? { tasks: app.tasks, notes: app.notes, act: app.act } : { S: app.S, cfg: app.cfg, log: app.log, hist: app.hist });
+function restoreState(s, scope) {
+  if (scope === 'data') { app.tasks = s.tasks; app.notes = s.notes; app.act = s.act; save(); emit(); return; }
+  // phiên đã kết thúc trong lúc chờ hoàn tác thì giữ nguyên kết quả, không quay lại
+  if (app.hist.length !== s.hist.length) { toast('Không hoàn tác được vì phiên đã kết thúc'); return; }
+  Object.assign(app.S, s.S); app.cfg = s.cfg; app.log = s.log;
   if (app.S.st === 'running') { if (app.S.end <= Date.now()) app.S.end = Date.now() + 1000; wake(true); }
   save(); renderChips(); emit();
 }
-// chạy thao tác; nếu đang có phiên dở (hoặc always) thì cho phép hoàn tác
-export function guarded(msg, fn, always) {
-  const busy = always || app.S.st !== 'idle', s = busy && snapState();
+// chạy thao tác; nếu đang có phiên dở (hoặc force) thì cho phép hoàn tác
+export function guarded(msg, fn, force, scope = 'timer') {
+  const busy = force || app.S.st !== 'idle', s = busy && snapState(scope);
   fn();
-  if (busy) toast(msg, () => restoreState(s));
+  if (busy) toast(msg, () => restoreState(s, scope));
 }
 
 // ---------- vẽ lại khi trạng thái đổi ----------
@@ -84,14 +88,14 @@ export function draw() {
 
 function drawTasks() {
   const T = app.tasks;
-  $('#tasks').innerHTML = !T.length ? '<li class="empty">Chưa có việc nào</li>' : T.map((t) => `<li data-id="${t.id}" draggable="true" class="${t.id === app.act ? 'act' : ''} ${t.ok ? 'done' : ''} ${t.id === newId ? 'new' : ''}"><input type="checkbox" ${t.ok ? 'checked' : ''} aria-label="Xong"><span class="t">${esc(t.n)}</span><button class="est num" aria-label="Pomodoro đã làm trên dự kiến, bấm để tăng dự kiến">${t.d}/${t.e}</button><button class="del" aria-label="Xoá">${I.x}</button></li>`).join('');
+  $('#tasks').innerHTML = !T.length ? '<li class="empty">Chưa có việc nào</li>' : T.map((t) => `<li data-id="${+t.id}" draggable="true" class="${t.id === app.act ? 'act' : ''} ${t.ok ? 'done' : ''} ${t.id === newId ? 'new' : ''}"><input type="checkbox" ${t.ok ? 'checked' : ''} aria-label="Xong"><span class="t">${esc(t.n)}</span><button class="est num" aria-label="Pomodoro đã làm trên dự kiến, bấm để tăng dự kiến">${+t.d || 0}/${+t.e || 1}</button><button class="del" aria-label="Xoá">${I.x}</button></li>`).join('');
 }
 
 function drawToday() {
   const { cfg, log, hist } = app, today = new Date(), L = log[dk(today)] || { p: 0, m: 0 };
   if (lastP !== null && L.p > lastP) { restart($('#sP'), 'bump'); restart($('#sM'), 'bump'); }
   lastP = L.p;
-  $('#sP').textContent = L.p;
+  $('#sP').textContent = +L.p || 0;
   $('#sG').textContent = '/ ' + cfg.goal + ' pomodoro';
   $('#sM').textContent = Math.round(L.m);
   let st = 0;
@@ -104,7 +108,7 @@ function drawToday() {
   let h = '';
   for (let i = 0; i < W * 7; i++) {
     const d = new Date(startD); d.setDate(startD.getDate() + i);
-    const k = dk(d), p = log[k]?.p || 0, r = p / cfg.goal;
+    const k = dk(d), p = +log[k]?.p || 0, r = p / cfg.goal;
     const lv = p === 0 ? 0 : r < .34 ? 1 : r < .67 ? 2 : r < 1 ? 3 : 4;
     h += `<i data-l="${lv}" class="${k === dk(today) ? 'today' : ''}${d > today ? ' fut' : ''}" title="${d.getDate()}/${d.getMonth() + 1}: ${p} pomodoro" style="animation-delay:${Math.floor(i / 7) * 12}ms"></i>`;
   }
@@ -183,7 +187,7 @@ export function initUI() {
     const li = e.target.closest('li');
     if (!li || !li.dataset.id) return;
     const id = +li.dataset.id, t = app.tasks.find((t) => t.id === id);
-    if (e.target.closest('.del')) { guarded('Đã xoá “' + t.n + '”', () => { app.tasks = app.tasks.filter((x) => x.id !== id); if (app.act === id) app.act = app.tasks[0]?.id ?? null; save(); emit(); }, true); return; }
+    if (e.target.closest('.del')) { guarded('Đã xoá “' + t.n + '”', () => { app.tasks = app.tasks.filter((x) => x.id !== id); if (app.act === id) app.act = app.tasks[0]?.id ?? null; save(); emit(); }, true, 'data'); return; }
     else if (e.target.closest('.est')) t.e = t.e >= 8 ? 1 : t.e + 1;
     else if (e.target.type === 'checkbox') t.ok = e.target.checked;
     else app.act = id;
@@ -206,12 +210,12 @@ export function initUI() {
 
   // ghi chú
   $('#notef').onsubmit = (e) => { e.preventDefault(); const n = $('#nin').value.trim(); if (!n) return; app.notes.unshift(n); $('#nin').value = ''; save(); emit(); };
-  $('#notes').onclick = (e) => { const b = e.target.closest('[data-n]'); if (b) guarded('Đã xoá ghi chú', () => { app.notes.splice(+b.dataset.n, 1); save(); emit(); }, true); };
+  $('#notes').onclick = (e) => { const b = e.target.closest('[data-n]'); if (b) guarded('Đã xoá ghi chú', () => { app.notes.splice(+b.dataset.n, 1); save(); emit(); }, true, 'data'); };
   let nc = 0;
   $('#nClr').onclick = () => {
     if (!app.notes.length) return;
     const b = $('#nClr');
-    if (Date.now() - nc < 2500) { guarded('Đã xoá hết ghi chú', () => { app.notes = []; save(); emit(); }, true); b.textContent = 'Xoá hết'; }
+    if (Date.now() - nc < 2500) { guarded('Đã xoá hết ghi chú', () => { app.notes = []; save(); emit(); }, true, 'data'); b.textContent = 'Xoá hết'; }
     else { nc = Date.now(); b.textContent = 'Bấm lần nữa'; setTimeout(() => (b.textContent = 'Xoá hết'), 2500); }
   };
 

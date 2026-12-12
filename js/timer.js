@@ -6,7 +6,7 @@ import { celebrate, announce } from './fx.js';
 let wl;
 export async function wake(on) {
   try {
-    if (on && !wl && navigator.wakeLock) wl = await navigator.wakeLock.request('screen');
+    if (on && !wl && navigator.wakeLock) { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => { wl = null; }); }
     if (!on && wl) { wl.release(); wl = null; }
   } catch { /* không hỗ trợ */ }
 }
