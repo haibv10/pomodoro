@@ -1,4 +1,5 @@
-const CACHE = 'pomo-v10';
+const CACHE = 'pomo-v11';
+const NETWORK_TIMEOUT = 3000;
 const FONT_HOST = /fonts\.(googleapis|gstatic)\.com$/;
 const FILES = [
   './',
@@ -46,28 +47,55 @@ const FILES = [
   'assets/icons/icon-512.png',
 ];
 
-async function store(request, response) {
-  const cache = await caches.open(CACHE);
-  await cache.put(request, response);
+function store(request, response, allowOpaque = false) {
+  const usable = response.ok || (allowOpaque && response.type === 'opaque');
+  if (!usable || response.status === 206 || response.redirected) return Promise.resolve();
+  const copy = response.clone();
+  return caches
+    .open(CACHE)
+    .then((cache) => cache.put(request, copy))
+    .catch(() => {});
 }
 
-async function networkFirst(request) {
-  try {
-    const target = request.mode === 'navigate' ? request.url : request;
-    const response = await fetch(target, { cache: 'no-cache' });
-    if (response.ok) store(request, response.clone());
-    return response;
-  } catch {
-    return caches.match(request, { ignoreSearch: true });
-  }
+function revalidate(request) {
+  const fresh =
+    request.mode === 'navigate'
+      ? new Request(request.url, { cache: 'no-cache', redirect: 'manual', credentials: request.credentials })
+      : new Request(request, { cache: 'no-cache' });
+  return fetch(fresh);
 }
 
-async function cacheFirst(request) {
-  const cached = await caches.match(request);
+async function offlineResponse(request) {
+  const cached = await caches.match(request, { ignoreSearch: true });
   if (cached) return cached;
-  const response = await fetch(request);
-  if (response.ok || response.type === 'opaque') store(request, response.clone());
-  return response;
+  if (request.mode === 'navigate') {
+    const shell = await caches.match('./');
+    if (shell) return shell;
+  }
+  return Response.error();
+}
+
+function networkFirst(event) {
+  const { request } = event;
+  const network = revalidate(request);
+  event.waitUntil(network.then((response) => store(request, response)).catch(() => {}));
+  const timeout = new Promise((resolve) => setTimeout(resolve, NETWORK_TIMEOUT, null));
+  return Promise.race([network.catch(() => null), timeout]).then(async (response) => {
+    if (response) return response;
+    const cached = await caches.match(request, { ignoreSearch: true });
+    return cached || network.catch(() => offlineResponse(request));
+  });
+}
+
+function cacheFirst(event) {
+  const { request } = event;
+  const result = caches.match(request).then(async (cached) => {
+    if (cached) return { response: cached, saving: null };
+    const response = await fetch(request);
+    return { response, saving: store(request, response, true) };
+  });
+  event.waitUntil(result.then(({ saving }) => saving).catch(() => {}));
+  return result.then(({ response }) => response);
 }
 
 self.addEventListener('install', (event) => {
@@ -92,6 +120,6 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  if (url.origin === location.origin) event.respondWith(networkFirst(request));
-  else if (FONT_HOST.test(url.hostname)) event.respondWith(cacheFirst(request));
+  if (url.origin === location.origin) event.respondWith(networkFirst(event));
+  else if (FONT_HOST.test(url.hostname)) event.respondWith(cacheFirst(event));
 });
